@@ -1,0 +1,231 @@
+{
+  "J": {
+    "title": "Moving glass jar",
+    "short": "Moving jar",
+    "question": "When does a glass rod stop bending the lower beam?",
+    "labels": [
+      "Water, n = 1.333",
+      "Matched, n = 1.47"
+    ],
+    "metric": "target_mW",
+    "finding": "In water, adding the rod changes the lower light pattern by 44.06% on average compared with the same jar without the rod. In B, the liquid matches the glass index. Adding the rod leaves the pattern unchanged below the surface. Its shadow remains visible in air.",
+    "guide": "The apparatus keeps the rod visible in both jars. In Field, compare the lower sheet through the liquid with the upper sheet through air. The white rectangle marks the nominal 8 mm receiver. Its power peaks are narrower and higher in water. Select Surface probe shift for a separate beam that bends at the moving surface.",
+    "setup": "A pedestal moves a cylindrical jar 18 mm to each side. A 32-mode sloshing model gives both liquids the same motion. Only the refractive index changes. We trace 32,768 rays per horizontal sheet through the curved walls and rod.",
+    "limits": "The rod effect compares profiles with and without the rod in each liquid, using the summed absolute difference divided by the no-rod sum. The rod comparison holds the liquid geometry fixed. The curved jar also focuses light. We sum the 12 pixels centered inside the nominal 8 mm strip, covering 7.5 mm. The dry detector misses 2.29% of incident power at its edges on average. The slosh model is linear and the trace omits internal reflections."
+  },
+  "S": {
+    "longer": "With 480 instead of 240 water updates per second, the same 1.8 s window gives post-drive RMS shifts of 16.66 and 12.60 mm. The maxima are 66.68 and 55.13 mm. Over 6 s the RMS shifts fall to 8.36 and 6.27 mm. The lower RMS persists across both tests.",
+    "title": "Sloshing tank",
+    "short": "Tank baffle",
+    "question": "Does a baffle steady a beam passing through moving water?",
+    "labels": [
+      "Open tank",
+      "Central baffle"
+    ],
+    "metric": "shift_mm",
+    "finding": "After the drive ends, the baffle reduces the root mean square shift from 20.00 to 16.98 mm. The largest excursion rises from 83.20 to 84.47 mm here, but that ordering changes with a finer physics timestep.",
+    "guide": "The central beam falls into the baffle’s shadow. The side beam starts 115 mm from the center. The short marks show its reference position on the detector below the tank.",
+    "setup": "A prescribed sideways motion drives a glass tank. Newton MPM supplies the water. We conserve projected water volume, smooth the surface over 15 mm and trace refraction through water and a glass base. The camera and detector move with the tank.",
+    "limits": "The post-drive comparison uses 115 observations after 0.845 s. Smoothing over 12 or 18 mm preserves the ordering. One surface height per column excludes overturning sheets and spray optics."
+  },
+  "F": {
+    "longer": "At 960 instead of 480 physics updates per second, the denser block still covers the upper gate at 1.6 s. At 6 s the lighter block covers the upper gate and the denser one covers the lower gate. The final gate identities agree across the two recordings, even though the denser block sits at 117.1 mm at 1.6 s in the finer run.",
+    "title": "Floating and sinking",
+    "short": "Buoyancy",
+    "question": "Can two light gates tell where a block settles?",
+    "labels": [
+      "917 kg/m³ block",
+      "1,350 kg/m³ block"
+    ],
+    "metric": "upper_pct",
+    "finding": "The lighter block finishes across the upper gate. The denser block covers the lower gate. The open gates transmit about 38% because the liquid absorbs light. The time of crossing is sensitive to the physics timestep.",
+    "guide": "Cyan marks the upper beam at 150 mm and amber marks the lower one at 55 mm. The field shows the entire projection. Each circle marks a 5 mm radius detector.",
+    "setup": "PhysX and Newton MPM supply the block pose and water distribution. The blocks have the same shape, volume and starting height. Each ray through the liquid loses power exponentially with path length. The solid blocks the remaining light.",
+    "limits": "We match the background and liquid indices to isolate absorption and occlusion. Projected particle volume gives an equivalent path length. Refraction and scattering are excluded."
+  },
+  "R": {
+    "longer": "A separate 5 s recording gives the same five and four upper entries in the first 1.4 s. One further entry occurs in each run by 5 s. Wheel travel and net angle remain distinct measurements.",
+    "title": "Waterwheel encoder",
+    "short": "Waterwheel",
+    "question": "How much can a light gate reveal about wheel motion?",
+    "labels": [
+      "Free axle",
+      "Damped axle"
+    ],
+    "metric": "upper_pct",
+    "finding": "Five blades enter the upper beam on the free wheel and four on the damped wheel. One crossing in each run happens in reverse. A single gate cannot recover direction.",
+    "guide": "The upper beam stays dry. The lower beam also measures attenuation by moving water. The circles locate the two narrow probes. Compare wheel travel with signed angle to find reversals.",
+    "setup": "A 1.25 m/s current drives six blades. The only change is axle damping, from zero to 0.012 N·m·s/rad. PhysX and Newton MPM provide the motion. We project opaque blades and apply exponential attenuation through index-matched water.",
+    "limits": "Entry counts exclude a blade already in the gate at the start. At 120 observations per second all upper transitions in the 480 Hz reference are present, with up to 6.25 ms lag. The 1.4 s record captures a transient."
+  },
+  "W": {
+    "title": "Ripples and caustics",
+    "short": "Surface waves",
+    "question": "Why do short waves make a sharper pattern on the bed?",
+    "labels": [
+      "110 mm waves",
+      "25 mm waves"
+    ],
+    "metric": "max_W_m2",
+    "finding": "Peak irradiance rises from 1.84 to 14.51 W/m² for the shorter waves. Each surface bends rays sideways by at most about 5.6 mm. The tighter spacing lets more rays meet.",
+    "guide": "The moving bright lines on the bed are caustics. Switch to the field to see them on the same scale. The circle marks a 5 mm radius probe.",
+    "setup": "Two perpendicular gravity–capillary waves cross above a 330 mm water column. We keep the slope amplitudes fixed and change both wavelengths together. The labels give the wavelength along x. A vertical beam supplies 1 W/m².",
+    "limits": "Linear wave motion, single refraction and a 1.1 mm detector blur set the scope. We sample rays every 0.25 mm and check a flat surface for artificial ripples."
+  },
+  "V": {
+    "title": "Rotating liquid mirror",
+    "short": "Liquid mirror",
+    "question": "Where does a spinning liquid focus light?",
+    "labels": [
+      "4.5 rad/s",
+      "7 rad/s"
+    ],
+    "metric": "reflected_mm",
+    "finding": "The faster rotation brings the focus closer. The measured minimum spot radii occur at 242.5 and 100.0 mm above the vertex. The transmitted beam expands below the surface.",
+    "guide": "The amber ring scans the reflected beam above the surface. The cyan ring scans the transmitted beam at the same distance below it. They mark virtual planes. The clip sweeps distance while rotation stays steady.",
+    "setup": "A rotating liquid at equilibrium forms a paraboloid. We trace 65,536 rays in a 55 mm radius beam. The expected focal distance g/(2ω²) is 242.22 or 100.10 mm. The field view shows both planes at once.",
+    "limits": "The liquid has already spun up. Radii are power-weighted root mean square distances from the axis before detector blur. Core power uses a 3 mm radius."
+  },
+  "A": {
+    "longer": "In a separate 4 s replay the suspension sends 17.43 mW out the side on average. The first 1.3 s average is 15.92 mW. The liquid histories differ slightly between recordings. Within each pair the direct term matches exactly.",
+    "title": "Absorption and scattering",
+    "short": "Density current",
+    "question": "If the same light gets through, where does the rest go?",
+    "labels": [
+      "Absorbing ink",
+      "Scattering suspension"
+    ],
+    "metric": "side_mW",
+    "finding": "Both currents transmit 54.35 mW directly to the bed on average. The suspension sends another 15.96 mW out the side. Almost half of that side light scatters at least twice.",
+    "guide": "The upper map shows direct transmission to the bed. The lower map shows light escaping through one side. The ink absorbs every interrupted ray, leaving that side dark.",
+    "setup": "Both cases reuse the same Newton MPM density current and extinction field. A collision absorbs the ray in ink. In the suspension it scatters isotropically with 95% probability. Direct transmission is computed analytically.",
+    "limits": "Eight independent streams of 524,288 photon packets per frame estimate the scattered contribution. The largest per-frame standard error in side power is 0.035 mW. The boundaries are open and index matched."
+  },
+  "Q": {
+    "longer": "The longer run reproduces every detector cell in the first 160 ms. Across its last 24 samples through 320 ms, the circle averages 15.37% and the square 13.48%. The full 320 ms means are 13.36% and 18.06%. The last window and time average answer different questions.",
+    "title": "Droplet lens",
+    "short": "Droplet lens",
+    "question": "Can the shape of a wettable patch change a droplet’s focus?",
+    "labels": [
+      "Circular patch",
+      "Square patch"
+    ],
+    "metric": "fourfold_pct",
+    "finding": "In the last 24 samples through 160 ms, the fourfold component averages 13.21% for the circle and 33.86% for the square. The difference is temporary. By 320 ms the ordering reverses.",
+    "guide": "A 314 µL drop lands on a glass slide. The beam first crosses a small air gap. The white circle marks a 1 mm radius detector. The fourfold component measures how strongly the light pattern repeats every quarter turn.",
+    "setup": "OpenFOAM supplies the water fraction on a 0.5 mm grid. Column volume and vertical moment estimate the two liquid interfaces. We send 32,768 rays through the drop and slide onto a plane 14 mm below the top of the glass.",
+    "limits": "The circular baseline also contains fourfold structure. The grid may contribute. The reconstruction assumes one connected liquid layer per column and omits internal reflections."
+  },
+  "M": {
+    "title": "Swinging mirror",
+    "short": "Swinging mirror",
+    "question": "How does the launch change where the reflected beam lands?",
+    "labels": [
+      "0.70 rad/s launch",
+      "1.70 rad/s launch"
+    ],
+    "metric": "spot_mm",
+    "finding": "A stronger launch widens the spot’s excursion from 153 to 414 mm. The central strip collects less energy, falling from 0.754 to 0.299 mJ over 2.4 s.",
+    "guide": "Amber rays travel toward the mirror. Cyan rays return to the sensor. Its back displays the moving spot. The field view places height along the horizontal axis and shows the center row over time.",
+    "setup": "A PhysX pendulum carries a flat mirror. Each run starts with a different angular velocity. A parallel 1 mW beam reflects from the moving front face. The two marks bound the central 70 mm strip.",
+    "limits": "The detector and source share a plane. The trace assumes an ideal front mirror. The measured spot trajectory agrees with a separate double-angle calculation."
+  },
+  "P": {
+    "title": "Rotating prism",
+    "short": "Prism dispersion",
+    "question": "Which colors escape a rotating glass prism?",
+    "labels": [
+      "N-BK7 crown glass",
+      "N-SF11 flint glass"
+    ],
+    "metric": "total_mW",
+    "finding": "At 70° incidence the spread from 450 to 650 nm is 0.83° in crown glass and 4.83° in flint glass. In the flint prism all wavelengths first pass together at 54.79°.",
+    "guide": "A white beam enters at the same point as the mount turns. The field resolves 101 wavelengths against exit deviation. Dark rows have no power at that angle. Total internal reflection can darken an entire row.",
+    "setup": "A 60° prism turns at 25°/s. RayOptics bends each line using the wavelength-dependent Schott glass catalog. The source divides 1 mW equally among the lines. The apparatus shows a few representative wavelengths.",
+    "limits": "We count transmission through the first exit face only. Internally reflected rays stop at the next face. The spectral lines have a 0.16° angular response."
+  },
+  "L": {
+    "title": "Rolling ball lens",
+    "short": "Ball lens",
+    "question": "Does a higher index make the spot brighter on this screen?",
+    "labels": [
+      "Glass, n = 1.50",
+      "Glass, n = 1.85"
+    ],
+    "metric": "max_W_m2",
+    "finding": "The higher index moves the paraxial focus from 60.0 to 43.5 mm from the center. With the screen fixed at 55 mm, the peak falls from 340 to 16.4 W/m².",
+    "guide": "Follow the bright spot inside the ball’s shadow. The field view shows the same scale for each glass. The ring marks the 4 mm radius measurement region that follows the ball.",
+    "setup": "The same PhysX sphere rolls through striped illumination. A ray trace follows entry and exit through the 40 mm radius ball. Reflected power and rays leaving toward the source are excluded from the forward detector.",
+    "limits": "Only the optical index changes. The spherical lens has aberrations, so the paraxial focus describes rays near its axis. The detector blur is 0.75 mm."
+  },
+  "K": {
+    "title": "Corner reflector",
+    "short": "Corner reflector",
+    "question": "Does a beam that returns parallel always reach its source?",
+    "labels": [
+      "Plane mirror",
+      "Three-mirror corner"
+    ],
+    "metric": "captured_mW",
+    "finding": "The corner returns complete paths parallel to the incoming beam. Mean captured power rises from 0.088 to 0.679 mW, yet the corner still falls to 0.320 mW at its weakest.",
+    "guide": "The white circle marks a 24 mm radius receiver. Watch the return spot slide off center as the mount rocks. In the field view the lower image tracks a central cut through the spot.",
+    "setup": "The same PhysX axle carries two ideal reflectors with a common triangular aperture. The second has three perpendicular mirrors. A full corner path must hit each face and leave through the opening.",
+    "limits": "The largest aperture loss is 3.91%. Most missed power comes from lateral displacement at the circular receiver. Only complete return paths count. The replacement optics have no effect on axle inertia."
+  },
+  "T": {
+    "title": "Switching on a light",
+    "short": "Light switch",
+    "question": "How soon does light reach a half-meter square on the floor?",
+    "labels": [
+      "Open room",
+      "Opaque screen"
+    ],
+    "metric": "meter_mW",
+    "finding": "The first signal reaches the central patch at 9.50–9.75 ns in the open room and 14.25–14.50 ns behind the screen. At 128 ns the patch receives 12.81 and 3.04 mW. The accumulated energy is 1,451 and 305 pJ.",
+    "guide": "The square marks the meter. The floor shows the step response, including reflections. A few direct rays illustrate travel time. The field view compares a continuous 1 W step with the energy from a 1 µJ flash in each 0.25 ns bin.",
+    "setup": "A downward disk of radius 0.5 m sits 2.85 m above the floor of a 4 × 4 × 3 m diffuse room. A 0.9 m screen blocks direct light to the patch. Mitsuba and mitransient trace the paths. Radiance independently checks steady power.",
+    "limits": "The emitter switches instantly. The plots use right bin edges. We estimate patch energy by integrating the step power linearly across each bin, starting at zero. Power means optical watts. The room is drawn as a cutaway."
+  },
+  "D": {
+    "title": "Single and double slits",
+    "short": "Diffraction",
+    "question": "How does splitting the opening change the light pattern?",
+    "labels": [
+      "One 80 µm slit",
+      "Two 40 µm slits"
+    ],
+    "metric": "aperture_mW",
+    "finding": "At 30 mm the center patch receives 0.173 mW behind one slit and 0.113 mW behind two. The double slit produces alternating bright and dark fringes.",
+    "guide": "The cursor sweeps through a longitudinal section near the center. Switch to the detector to see the transverse image at the selected depth. The rectangle marks a 64 × 192 µm receiver.",
+    "setup": "A 532 nm beam delivers 1 mW through equal open areas. The slits are 384 µm tall. The double slit has 160 µm center spacing. TorchOptics propagates a complex field with the angular spectrum method.",
+    "limits": "The scan moves through space. The scalar approximation ignores polarization. Total power is conserved on the larger padded grid. Light can leave the displayed window."
+  },
+  "E": {
+    "title": "Pulse through a film",
+    "short": "Dielectric film",
+    "question": "How does a film delay a pulse and its echoes?",
+    "labels": [
+      "Index 1.5",
+      "Index 3.0"
+    ],
+    "metric": "probe",
+    "finding": "The interval between transmitted pulses grows from 21.002 to 42.158 femtoseconds. The reflected wave travels back toward the source on the left.",
+    "guide": "Lines mark the faces of the 2.1 µm film. Circles mark probes at −4 and +6 µm. In the flux view amber carries energy rightward and blue carries it leftward.",
+    "setup": "Meep advances Maxwell’s equations in two dimensions at 120 cells per micrometer. A finite beam illuminates a lossless dielectric. The second view uses the synchronized electric and magnetic fields to compute instantaneous flux along x.",
+    "limits": "The fields are in simulation units. The echo intervals differ from the normal-incidence round-trip estimates by 0.06% and 0.31%. Across the measured band, the largest reflection plus transmission imbalance is 0.12%. The displayed image averages cells for visibility. The native records keep all field samples but omit the absorbing boundary state."
+  },
+  "B": {
+    "title": "Brewster’s angle",
+    "short": "Polarization",
+    "question": "Can polarization make the reflection vanish?",
+    "labels": [
+      "s polarization",
+      "p polarization"
+    ],
+    "metric": "R_pct",
+    "finding": "At 56.31° incidence the p component has zero reflectance. The same interface reflects 14.79% of the s component.",
+    "guide": "White arrows show the incident electric field. Amber marks the incident and reflected paths. Cyan marks transmission. The field view unwraps the curved detector and follows the beam over incidence angle.",
+    "setup": "A collimated 1 mW beam strikes a single air-to-glass boundary, with refractive index rising from 1 to 1.5. Polarized Fresnel equations determine the reflected and transmitted power. The detector has a 250 mm radius.",
+    "limits": "The sweep varies angle. The material has no absorption and no rear surface. Ray widths illustrate the split. The measured reflectance is a power fraction."
+  }
+}

@@ -1,0 +1,1117 @@
+{
+  "moving-jar": {
+    "key": "J",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "J0",
+      "J1"
+    ],
+    "count": 289,
+    "fps": 30,
+    "poster": 48,
+    "source_sha256": [
+      "785186879d38f98a9ac2ce2d1c019edb86adeb4d2e730f8c37a78f6cecf59c4d",
+      "dbd153a56cc17bda9380ea7fb4bca29b4a8f9401acfb64ee19eff83c856c7a62"
+    ],
+    "modalities": [
+      "optics",
+      "solid",
+      "fluid"
+    ],
+    "engine": "Linear annular slosh + forward Fresnel rays",
+    "engines": [
+      "Linear annular slosh + forward Fresnel rays",
+      "Linear annular slosh + forward Fresnel rays"
+    ],
+    "shape": [
+      289,
+      210,
+      448
+    ],
+    "events": [
+      [],
+      []
+    ],
+    "videos": [
+      {
+        "name": "moving-jar",
+        "bytes": 10070526,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.19447601010101,
+          2.1459911616161618
+        ]
+      },
+      {
+        "name": "moving-jar-field",
+        "bytes": 944312,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.9621212121212122,
+          1.870864898989899
+        ]
+      }
+    ]
+  },
+  "tank-baffle": {
+    "key": "S",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "S0",
+      "S1"
+    ],
+    "count": 217,
+    "fps": 30,
+    "poster": 85,
+    "source_sha256": [
+      "e138f85f55b7aa9db00caeeae0390703343e62be671c35d09f1655d2e57ff16d",
+      "1e738b823a403e05f6b834427377f449daa6af7ba944ad59d72d3ff3a179abec"
+    ],
+    "modalities": [
+      "optics",
+      "solid",
+      "fluid"
+    ],
+    "engine": "Newton MPM archive + free-surface and glass refraction",
+    "engines": [
+      "Newton MPM archive + free-surface and glass refraction",
+      "Newton MPM archive + free-surface and glass refraction"
+    ],
+    "shape": [
+      217,
+      120,
+      260
+    ],
+    "events": [
+      [],
+      []
+    ],
+    "videos": [
+      {
+        "name": "tank-baffle",
+        "bytes": 6658178,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.7732323232323233,
+          2.8576704545454548
+        ]
+      },
+      {
+        "name": "tank-baffle-field",
+        "bytes": 1288006,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.8519570707070707,
+          1.8142676767676769
+        ]
+      }
+    ],
+    "control": {
+      "count": 721,
+      "source_sha256": [
+        "d11496f89299290ff1fabb4a0a2f06fc303a5a9938a989e9636c49b83eaa50d5",
+        "3eda5c18472b8b52695f671d8c923bee6ac36685848fb9647a8bef51be88effd"
+      ],
+      "duration": 6.0,
+      "unit": "s"
+    }
+  },
+  "buoyancy": {
+    "key": "F",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "F0",
+      "F1"
+    ],
+    "count": 193,
+    "fps": 24,
+    "poster": 150,
+    "source_sha256": [
+      "367a575fb4cd675d8d5bafefbecab1a40d15c23ea2471da8a77e1f6905cfd333",
+      "bbb3b634610fdb26c79efe75849e2c520dd9928d76c8155cae9cfa786cc31321"
+    ],
+    "modalities": [
+      "optics",
+      "solid",
+      "fluid"
+    ],
+    "engine": "Newton MPM + PhysX archive and Beer\u2013Lambert projection",
+    "engines": [
+      "Newton MPM + PhysX archive and Beer\u2013Lambert projection",
+      "Newton MPM + PhysX archive and Beer\u2013Lambert projection"
+    ],
+    "shape": [
+      193,
+      300,
+      360
+    ],
+    "events": [
+      [],
+      []
+    ],
+    "videos": [
+      {
+        "name": "buoyancy",
+        "bytes": 5837567,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.1261363636363635,
+          2.120138888888889
+        ]
+      },
+      {
+        "name": "buoyancy-field",
+        "bytes": 839592,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.9410669191919192,
+          1.9753787878787878
+        ]
+      }
+    ],
+    "control": {
+      "count": 721,
+      "source_sha256": [
+        "8162e5426beb3aa55203a0edbfd5e3272541de2ac7963a37c21a79714a3e6566",
+        "0a31c03eff5c494df9fd9b7408789145578eef5ef3f726f455e58469f3f66b1b"
+      ],
+      "duration": 6.0,
+      "unit": "s"
+    }
+  },
+  "waterwheel": {
+    "key": "R",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "R0",
+      "R1"
+    ],
+    "count": 169,
+    "fps": 24,
+    "poster": 51,
+    "source_sha256": [
+      "e162214a5b34f3467e4476af7f917fcecd684fe1e943885bb1f704106a299749",
+      "9427d9496a86dafbee968d8357ddc07068e7b63011d2ef4366d9379e46e90f4a"
+    ],
+    "modalities": [
+      "optics",
+      "solid",
+      "fluid"
+    ],
+    "engine": "Newton MPM + PhysX archive and Beer\u2013Lambert projection",
+    "engines": [
+      "Newton MPM + PhysX archive and Beer\u2013Lambert projection",
+      "Newton MPM + PhysX archive and Beer\u2013Lambert projection"
+    ],
+    "shape": [
+      169,
+      340,
+      760
+    ],
+    "events": [
+      [
+        {
+          "label": "Blade enters upper gate",
+          "sample": 17
+        },
+        {
+          "label": "Blade enters upper gate",
+          "sample": 33
+        },
+        {
+          "label": "Blade enters upper gate",
+          "sample": 55
+        },
+        {
+          "label": "Blade enters upper gate",
+          "sample": 96
+        },
+        {
+          "label": "Blade enters upper gate",
+          "sample": 135
+        }
+      ],
+      [
+        {
+          "label": "Blade enters upper gate",
+          "sample": 18
+        },
+        {
+          "label": "Blade enters upper gate",
+          "sample": 36
+        },
+        {
+          "label": "Blade enters upper gate",
+          "sample": 69
+        },
+        {
+          "label": "Blade enters upper gate",
+          "sample": 148
+        }
+      ]
+    ],
+    "videos": [
+      {
+        "name": "waterwheel",
+        "bytes": 4262754,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.033333333333333,
+          2.0280618686868688
+        ]
+      },
+      {
+        "name": "waterwheel-field",
+        "bytes": 1112716,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.9601325757575758,
+          1.957070707070707
+        ]
+      }
+    ],
+    "control": {
+      "count": 601,
+      "source_sha256": [
+        "30662096d119d0f419299d8d7035cd63dacf985bc9593f59f5e68839a1c7cf4a",
+        "aab95a46271df98d668f77ebcecb49fc8a07146691bb37eb2132dca20c28983b"
+      ],
+      "duration": 5.0,
+      "unit": "s"
+    }
+  },
+  "surface-waves": {
+    "key": "W",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "W0",
+      "W1"
+    ],
+    "count": 193,
+    "fps": 24,
+    "poster": 91,
+    "source_sha256": [
+      "4835d546d8a85c8c3d3e906d2cfebc6f34b30330e2a2d633f8bca50930edb300",
+      "ca073db9c5fcbdd26d03650dd4a4e03daf1f6ef93f5b825b49b7dd5bee615f63"
+    ],
+    "modalities": [
+      "optics",
+      "fluid"
+    ],
+    "engine": "Linear gravity\u2013capillary waves + geometric optics",
+    "engines": [
+      "Linear gravity\u2013capillary waves + geometric optics",
+      "Linear gravity\u2013capillary waves + geometric optics"
+    ],
+    "shape": [
+      193,
+      200,
+      320
+    ],
+    "events": [
+      [],
+      []
+    ],
+    "videos": [
+      {
+        "name": "surface-waves",
+        "bytes": 7568552,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.8959911616161618,
+          3.475094696969697
+        ]
+      },
+      {
+        "name": "surface-waves-field",
+        "bytes": 5127043,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.9655618686868688,
+          4.647569444444445
+        ]
+      }
+    ]
+  },
+  "liquid-mirror": {
+    "key": "V",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "V0",
+      "V1"
+    ],
+    "count": 241,
+    "fps": 30,
+    "poster": 56,
+    "source_sha256": [
+      "bdc3fa59d0e92d037beed6585498c581263cd586b09ac2e9c9d48170a100bb3d",
+      "cd9398f37d72aafc63181bad92949aa6cfa5b34461e265497f69f6adf48869af"
+    ],
+    "modalities": [
+      "optics",
+      "fluid"
+    ],
+    "engine": "Rotating hydrostatic equilibrium + geometric optics",
+    "engines": [
+      "Rotating hydrostatic equilibrium + geometric optics",
+      "Rotating hydrostatic equilibrium + geometric optics"
+    ],
+    "shape": [
+      241,
+      256,
+      256
+    ],
+    "events": [
+      [
+        {
+          "label": "Nearest plane to focus",
+          "sample": 170
+        }
+      ],
+      [
+        {
+          "label": "Nearest plane to focus",
+          "sample": 56
+        }
+      ]
+    ],
+    "videos": [
+      {
+        "name": "liquid-mirror",
+        "bytes": 4276677,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.9375631313131314,
+          1.980239898989899
+        ]
+      },
+      {
+        "name": "liquid-mirror-field",
+        "bytes": 1046035,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.7482007575757577,
+          1.7451704545454545
+        ]
+      }
+    ]
+  },
+  "density-current": {
+    "key": "A",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "A0",
+      "A1"
+    ],
+    "count": 157,
+    "fps": 24,
+    "poster": 84,
+    "source_sha256": [
+      "c6b987f7831e9d03037c04eb89246415f72e5efb4ae4a9216c5f44883218890c",
+      "e0a6836ad9badc71549e2a1cbfda3780b9cff8662d8453c2cdda55d341f743f1"
+    ],
+    "modalities": [
+      "optics",
+      "fluid"
+    ],
+    "engine": "A \u2014 Beer\u2013Lambert. B \u2014 Analog Monte Carlo, delta tracking.",
+    "engines": [
+      "Beer\u2013Lambert",
+      "Analog Monte Carlo, delta tracking"
+    ],
+    "shape": [
+      157,
+      40,
+      120
+    ],
+    "events": [
+      [],
+      []
+    ],
+    "videos": [
+      {
+        "name": "density-current",
+        "bytes": 4621184,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.886584595959596,
+          1.8874368686868688
+        ]
+      },
+      {
+        "name": "density-current-field",
+        "bytes": 2121772,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.8085227272727273,
+          1.9467487373737373
+        ]
+      }
+    ],
+    "control": {
+      "count": 481,
+      "source_sha256": [
+        "95231dbbb2cdd2dc2b8aa2e0180063c97c5c30c37b96a9a3e76bf0f4d47fed31",
+        "239b62aa5133d23dc6fe670fbf979899526732e91bb54e8eecaeac8c8a417482"
+      ],
+      "duration": 4.0,
+      "unit": "s"
+    }
+  },
+  "droplet": {
+    "key": "Q",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "Q0",
+      "Q1"
+    ],
+    "count": 97,
+    "fps": 15,
+    "poster": 85,
+    "source_sha256": [
+      "b618defadd2a914ab3ef565d7b7c299688daade56158b63fb867baa54a74db5b",
+      "b8276768b8c7678b59d61c4b4482d339ee767b76cda56e3c500f4808d53bb205"
+    ],
+    "modalities": [
+      "optics",
+      "fluid"
+    ],
+    "engine": "OpenFOAM interIsoFoam archive + vector refraction",
+    "engines": [
+      "OpenFOAM interIsoFoam archive + vector refraction",
+      "OpenFOAM interIsoFoam archive + vector refraction"
+    ],
+    "shape": [
+      97,
+      200,
+      200
+    ],
+    "events": [
+      [],
+      []
+    ],
+    "videos": [
+      {
+        "name": "droplet",
+        "bytes": 3599331,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.98822601010101,
+          2.0101957070707073
+        ]
+      },
+      {
+        "name": "droplet-field",
+        "bytes": 817136,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.8833964646464647,
+          1.8899305555555554
+        ]
+      }
+    ],
+    "control": {
+      "count": 193,
+      "source_sha256": [
+        "976aaf6745d389ac88c516b469ec08f84695160bccdb734053162b1c37738de7",
+        "17d26c6437d253027da7c334567e1d918e509711e6edbc8effe459ec48332fbb"
+      ],
+      "duration": 320.0,
+      "unit": "ms"
+    }
+  },
+  "swinging-mirror": {
+    "key": "M",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "M0",
+      "M1"
+    ],
+    "count": 289,
+    "fps": 30,
+    "poster": 28,
+    "source_sha256": [
+      "652134bcdc6866ec996513ee66e723c4413f533338bb2bcb4203ce3954edf2af",
+      "72eb562fb150d8cbf0a5337ee0236f4b511a753881133e0c7ea1fde928af0999"
+    ],
+    "modalities": [
+      "optics",
+      "solid"
+    ],
+    "engine": "PhysX / Isaac Sim 6.1 + forward ray trace",
+    "engines": [
+      "PhysX / Isaac Sim 6.1 + forward ray trace",
+      "PhysX / Isaac Sim 6.1 + forward ray trace"
+    ],
+    "shape": [
+      289,
+      96,
+      480
+    ],
+    "events": [
+      [],
+      []
+    ],
+    "videos": [
+      {
+        "name": "swinging-mirror",
+        "bytes": 4201249,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.783459595959596,
+          1.7838383838383838
+        ]
+      },
+      {
+        "name": "swinging-mirror-field",
+        "bytes": 1226973,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.706534090909091,
+          1.7213383838383838
+        ]
+      }
+    ]
+  },
+  "rotating-prism": {
+    "key": "P",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "P0",
+      "P1"
+    ],
+    "count": 241,
+    "fps": 30,
+    "poster": 192,
+    "source_sha256": [
+      "cc09817e22e691b974de302988feb93f5d8c1f07b9a9c3285971c1089dfab0c9",
+      "2120ec2ec3eaf6b0154917fd08567fac1350ecd01bf565335cae4ff7572ace78"
+    ],
+    "modalities": [
+      "optics",
+      "solid"
+    ],
+    "engine": "RayOptics 0.9.12 + opticalglass 2.0.3",
+    "engines": [
+      "RayOptics 0.9.12 + opticalglass 2.0.3",
+      "RayOptics 0.9.12 + opticalglass 2.0.3"
+    ],
+    "shape": [
+      241,
+      101,
+      600
+    ],
+    "events": [
+      [
+        {
+          "label": "Minimum deviation at 550 nm",
+          "sample": 93
+        }
+      ],
+      [
+        {
+          "label": "Minimum deviation at 550 nm",
+          "sample": 161
+        }
+      ]
+    ],
+    "videos": [
+      {
+        "name": "rotating-prism",
+        "bytes": 3976213,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.1132260101010103,
+          2.2071022727272727
+        ]
+      },
+      {
+        "name": "rotating-prism-field",
+        "bytes": 697958,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.8031881313131313,
+          1.7729482323232324
+        ]
+      }
+    ]
+  },
+  "rolling-lens": {
+    "key": "L",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "L0",
+      "L1"
+    ],
+    "count": 289,
+    "fps": 30,
+    "poster": 144,
+    "source_sha256": [
+      "6de917bb2dda93057b4f908a666a718e1e942ba808739b6dd9cd7c1424b3b248",
+      "a181ec82873d02728d18cfd3ab4decb6f948aef94b90ed4c7b26b9d56acc4df5"
+    ],
+    "modalities": [
+      "optics",
+      "solid"
+    ],
+    "engine": "PhysX / Isaac Sim 6.1 + forward ray trace",
+    "engines": [
+      "PhysX / Isaac Sim 6.1 + forward ray trace",
+      "PhysX / Isaac Sim 6.1 + forward ray trace"
+    ],
+    "shape": [
+      289,
+      96,
+      384
+    ],
+    "events": [
+      [],
+      []
+    ],
+    "videos": [
+      {
+        "name": "rolling-lens",
+        "bytes": 7581978,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.51707702020202,
+          2.5400883838383836
+        ]
+      },
+      {
+        "name": "rolling-lens-field",
+        "bytes": 2147646,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.428472222222222,
+          2.354324494949495
+        ]
+      }
+    ]
+  },
+  "corner-reflector": {
+    "key": "K",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "K0",
+      "K1"
+    ],
+    "count": 289,
+    "fps": 30,
+    "poster": 28,
+    "source_sha256": [
+      "30f0687198eaac215082749fbde9f7925e5bf55652e6cfa3ab5667640bbfc782",
+      "4cc5f1648b1e88a46701f993e6dd628bf660519ff00ed138f4cd1ca643ead4d9"
+    ],
+    "modalities": [
+      "optics",
+      "solid"
+    ],
+    "engine": "PhysX / Isaac Sim 6.1 + forward ray trace",
+    "engines": [
+      "PhysX / Isaac Sim 6.1 + forward ray trace",
+      "PhysX / Isaac Sim 6.1 + forward ray trace"
+    ],
+    "shape": [
+      289,
+      120,
+      448
+    ],
+    "events": [
+      [],
+      []
+    ],
+    "videos": [
+      {
+        "name": "corner-reflector",
+        "bytes": 4590352,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.8340593434343435,
+          1.8452651515151515
+        ]
+      },
+      {
+        "name": "corner-reflector-field",
+        "bytes": 1335641,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.7457386363636365,
+          1.764614898989899
+        ]
+      }
+    ]
+  },
+  "light-switch": {
+    "key": "T",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "T0",
+      "T1"
+    ],
+    "count": 512,
+    "fps": 48,
+    "poster": 84,
+    "source_sha256": [
+      "0ff0503ce38b9742e7099870f975977ff5d982b68a9dd41fbe389b9130cec7f8",
+      "e438c0409a3fbaefce647eda28eceae3909df1db01078bcf1344aa6ce5213a54"
+    ],
+    "modalities": [
+      "optics"
+    ],
+    "engine": "Mitsuba 3 + mitransient",
+    "engines": [
+      "Mitsuba 3 + mitransient",
+      "Mitsuba 3 + mitransient"
+    ],
+    "shape": [
+      512,
+      128,
+      128
+    ],
+    "events": [
+      [
+        {
+          "label": "First patch bin closes",
+          "sample": 38
+        }
+      ],
+      [
+        {
+          "label": "First patch bin closes",
+          "sample": 57
+        }
+      ]
+    ],
+    "videos": [
+      {
+        "name": "light-switch",
+        "bytes": 4730252,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.217171717171717,
+          2.3267992424242423
+        ]
+      },
+      {
+        "name": "light-switch-field",
+        "bytes": 2489550,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.47020202020202,
+          2.6197285353535356
+        ]
+      }
+    ]
+  },
+  "slits": {
+    "key": "D",
+    "views": [
+      "Propagation",
+      "Detector"
+    ],
+    "runs": [
+      "D0",
+      "D1"
+    ],
+    "count": 121,
+    "fps": 18,
+    "poster": 92,
+    "source_sha256": [
+      "150f9b81cc9a0121f7d3eeeb535fbdc8da6af244aaa8eef894edea6bc5f3ec31",
+      "e5362f5d181e9ed1f4f2e11ce8c810a6343cc84da1ae480c3743dd2a7cca173f"
+    ],
+    "modalities": [
+      "optics"
+    ],
+    "engine": "TorchOptics 1.0.2",
+    "engines": [
+      "TorchOptics 1.0.2",
+      "TorchOptics 1.0.2"
+    ],
+    "shape": [
+      121,
+      192,
+      384
+    ],
+    "events": [
+      [],
+      []
+    ],
+    "videos": [
+      {
+        "name": "slits",
+        "bytes": 2557682,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.9539457070707071,
+          2.078503787878788
+        ]
+      },
+      {
+        "name": "slits-field",
+        "bytes": 1962711,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.8535669191919193,
+          3.353756313131313
+        ]
+      }
+    ]
+  },
+  "dielectric-film": {
+    "key": "E",
+    "views": [
+      "Electric field",
+      "Energy flux"
+    ],
+    "runs": [
+      "E0",
+      "E1"
+    ],
+    "count": 705,
+    "fps": 48,
+    "poster": 80,
+    "source_sha256": [
+      "6badacd7039ad9486484231d56b2e1a6e4854c054094aa6f459440a0ef58d21c",
+      "2de05b086864bcfdef6307267f1c2a9461d7b46e7d1119419e3f586496e580c7"
+    ],
+    "modalities": [
+      "optics"
+    ],
+    "engine": "Meep 1.37.0",
+    "engines": [
+      "Meep 1.37.0",
+      "Meep 1.37.0"
+    ],
+    "shape": [
+      705,
+      1202,
+      2402
+    ],
+    "events": [
+      [],
+      []
+    ],
+    "videos": [
+      {
+        "name": "dielectric-film",
+        "bytes": 1805692,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          5.213604797979798,
+          4.971243686868687
+        ]
+      },
+      {
+        "name": "dielectric-film-field",
+        "bytes": 1288928,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          2.3142992424242426,
+          2.404892676767677
+        ]
+      }
+    ]
+  },
+  "polarization": {
+    "key": "B",
+    "views": [
+      "Apparatus",
+      "Field"
+    ],
+    "runs": [
+      "B0",
+      "B1"
+    ],
+    "count": 241,
+    "fps": 30,
+    "poster": 160,
+    "source_sha256": [
+      "7e5d802de5b1bc208b886246057930cf6c1ef03d4b7c0ddb4aedd6abceb84b3c",
+      "1a7e7e756c82d81129de6be1f6c38205cd83b40b22509b1c2c2b6b2b4368dbe4"
+    ],
+    "modalities": [
+      "optics"
+    ],
+    "engine": "Polarized Fresnel equations",
+    "engines": [
+      "Polarized Fresnel equations",
+      "Polarized Fresnel equations"
+    ],
+    "shape": [
+      241,
+      80,
+      400
+    ],
+    "events": [
+      [
+        {
+          "label": "Brewster angle",
+          "sample": 160
+        }
+      ],
+      [
+        {
+          "label": "Brewster angle",
+          "sample": 160
+        }
+      ]
+    ],
+    "videos": [
+      {
+        "name": "polarization",
+        "bytes": 4326271,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.995486111111111,
+          1.9712121212121212
+        ]
+      },
+      {
+        "name": "polarization-field",
+        "bytes": 911697,
+        "size": [
+          1920,
+          704
+        ],
+        "max_rgb_mae": [
+          1.813415404040404,
+          1.7870265151515152
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Optics Sim</title>
+  <meta name="description" content="Compare 32 optics simulations across 16 experiments. Inspect light paths and measured fields as solids and liquids move.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="media/moving-jar.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#experiment">Skip to experiment</a>
+  <header class="mast">
+    <div class="wrap">
+      <a href="#moving-jar" class="brand"><img src="mark.svg" alt="" width="34" height="34">Optics Sim</a>
+      <span class="subtitle">Light transport experiments</span>
+      <nav class="links" aria-label="Resources">
+        <button type="button" class="compact" id="browse" data-icon="list" aria-haspopup="dialog">Experiments</button>
+        <button type="button" id="methods" data-icon="book" aria-haspopup="dialog">Methods</button>
+        <a class="wide" href="videos.html" data-icon="files">Videos and data</a>
+        <a class="wide" href="https://github.com/neural-simulators/optics-sim" data-icon="external">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <noscript>
+    <style>#status{display:none}</style>
+    <div class="wrap library">
+      <h1>Moving glass jar</h1><p>Water on the left and index-matched liquid on the right.</p>
+      <video src="media/moving-jar.mp4" poster="media/moving-jar.webp" controls playsinline muted preload="metadata"></video>
+      <p><a href="videos.html">Browse every movie and CSV</a> or enable JavaScript for the synchronized plots.</p>
+    </div>
+  </noscript>
+  <p id="status" role="status" class="wrap">Loading experiments…</p>
+  <div id="workspace" class="wrap layout" hidden>
+    <aside id="rail"><nav aria-label="Experiments" class="catalog" id="catalog"></nav></aside>
+    <main id="experiment" tabindex="-1">
+      <div class="intro">
+        <div>
+          <h1 id="title"></h1>
+          <p id="question"></p>
+        </div>
+        <div class="switch">
+          <button type="button" class="icon border" id="back" data-icon="left" aria-label="Previous experiment"></button>
+          <button type="button" class="icon border" id="forward" data-icon="right" aria-label="Next experiment"></button>
+        </div>
+      </div>
+      <section id="player" data-panel="both" aria-label="Paired experiment">
+        <div class="views">
+          <div class="group" role="group" aria-label="View">
+            <button type="button" id="primary" data-view="0" aria-pressed="true">Apparatus</button>
+            <button type="button" id="field" data-view="1" aria-pressed="false">Field</button>
+          </div>
+          <div class="group" role="group" aria-label="Visible conditions">
+            <button type="button" data-panel="both" aria-pressed="true">Both</button>
+            <button type="button" data-panel="a" aria-pressed="false" aria-label="Condition A only">A</button>
+            <button type="button" data-panel="b" aria-pressed="false" aria-label="Condition B only">B</button>
+          </div>
+        </div>
+        <div class="presentation">
+          <div class="labels">
+            <div class="a"><b>A</b><span id="labelA"></span></div>
+            <div class="b"><b>B</b><span id="labelB"></span></div>
+          </div>
+          <div class="viewport" id="viewport">
+            <video id="video" preload="metadata" muted playsinline loop></video>
+            <div id="video-error" role="alert" hidden>Video unavailable. <a id="fallback" href="videos.html">Open the MP4</a></div>
+          </div>
+        </div>
+        <div class="transport">
+          <div class="steps">
+            <button type="button" class="icon play" id="play" data-icon="play" aria-label="Play from start"></button>
+            <button type="button" class="icon" id="previous" data-icon="previous" aria-label="Previous sample"></button>
+            <button type="button" class="icon" id="next" data-icon="next" aria-label="Next sample"></button>
+          </div>
+          <input type="range" min="0" value="0" max="1" step="1" id="seek" aria-label="Sample">
+          <output id="timer" for="seek"><span id="time"></span><span id="total"></span></output>
+          <div class="tools">
+            <select id="rate" aria-label="Playback speed" title="Playback speed">
+              <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+            </select>
+            <button type="button" id="loop" class="icon" data-icon="loop" aria-pressed="true" aria-label="Repeat video"></button>
+            <button type="button" id="fullscreen" class="icon" data-icon="expand" aria-label="Enter fullscreen"></button>
+          </div>
+        </div>
+      </section>
+      <section class="chart" aria-label="Measurements">
+        <div class="chart-head">
+          <select id="metric" aria-label="Measurement"></select>
+          <div class="readings" aria-label="Values at current sample">
+            <span class="a"><b>A<span id="nameA"></span></b> <span id="readA"></span></span>
+            <span class="b"><b>B<span id="nameB"></span></b> <span id="readB"></span></span>
+          </div>
+        </div>
+        <div id="plot" title="Select a point to jump to that sample">
+          <svg id="series" role="img"></svg>
+          <div id="cursor"></div>
+        </div>
+        <div class="chart-foot">
+          <span id="sample"></span>
+          <span id="axis"></span>
+          <a id="csv" download data-icon="save">CSV</a>
+        </div>
+      </section>
+      <section class="notes">
+        <h2>What changed</h2>
+        <p id="finding"></p>
+        <div id="moments"></div>
+        <details id="control" hidden>
+          <summary id="control-title"></summary>
+          <p id="longer"></p>
+          <a id="long-traces" download data-icon="save">Download longer traces</a>
+        </details>
+        <h2>How to read the views</h2>
+        <p id="guide"></p>
+        <p id="scale-note" hidden>The asinh color scale makes faint signals easier to see by compressing bright values. Read the values from the ticks.</p>
+        <details id="technical">
+          <summary>Simulation and limits</summary>
+          <div class="setup">
+            <dl>
+              <div><dt>Solver</dt><dd id="solver"></dd></div>
+              <div><dt>Active inputs</dt><dd id="inputs"></dd></div>
+              <div><dt>Field per run</dt><dd id="shape"></dd></div>
+              <div><dt>Playback at 1×</dt><dd id="cadence"></dd></div>
+            </dl>
+            <div><p id="setup"></p><p id="limits"></p></div>
+          </div>
+        </details>
+        <div class="downloads">
+          <a id="download" data-icon="save" download>Download video</a>
+          <button type="button" id="share" data-icon="link">Copy link to sample</button>
+          <a href="videos.html">All files</a>
+        </div>
+        <div id="copy-failed" hidden>
+          <label for="share-url">Select and copy the link</label>
+          <input type="text" readonly id="share-url">
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="listDialog" aria-labelledby="listHeading">
+    <div class="dialog-head"><h2 id="listHeading">Experiments</h2><button type="button" class="icon close" data-icon="close" aria-label="Close list"></button></div>
+    <nav class="catalog" id="mobileCatalog" aria-label="Experiments"></nav>
+    <a href="videos.html">Videos and data</a>
+  </dialog>
+  <dialog id="methodDialog" aria-labelledby="methodsHeading">
+    <div class="dialog-head"><h2 id="methodsHeading">About these experiments</h2><button type="button" class="icon close" data-icon="close" aria-label="Close methods"></button></div>
+    <p>These 16 pilot experiments pair two conditions on the same axis. Each movie contains both conditions, frame for frame. The plots and downloads come from the numerical records.</p>
+    <h3>What the pictures show</h3>
+    <p>Blender Cycles uses NVIDIA OptiX to illustrate 14 setups from saved motion and ray geometry. Lines show selected paths or beam guides. Their color and thickness help identify paths. Use the field view for quantitative color scales. The diffraction and film experiments show wave data directly.</p>
+    <p>Each scale stays fixed for both conditions and every sample of a view. An asinh scale compresses the brightest values to reveal weak light. Its ticks give the original units. The axes specify physical distances even where the display stretches a detector.</p>
+    <h3>How the clocks work</h3>
+    <p>Moving scenes treat light as steady at each pose. The lamp records flight delay in nanoseconds and the film tracks waves in femtoseconds. The other scans vary distance or angle. Playback controls change viewing speed only.</p>
+    <h3>How the systems interact</h3>
+    <p>Light responds to motion. Radiation forces and heating are excluded. Some tanks reuse the original short recordings from <a href="https://neural-simulators.github.io/fluidsim/">FluidSim</a>. The jar uses a separate sloshing calculation. See each experiment’s setup for the model and its limits.</p>
+    <h3>Using the viewer</h3>
+    <p>The preview shows a selected sample. Play starts at the beginning. Select the plot or scrubber to jump to a sample. Use the left and right arrow keys to step through observations and the space bar to play or pause.</p>
+    <p><a href="videos.html">All videos and data</a> <a href="https://github.com/neural-simulators/optics-sim">GitHub</a></p>
+  </dialog>
+</body>
+</html>

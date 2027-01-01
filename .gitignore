@@ -221,3 +221,31 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Simulation inputs, local previews and job state
+.tmp/
+.envs/
+.cache/
+.DS_Store
+todo.md
+task_plan.md
+notes.md
+runs/
+reports/
+outputs/
+data/
+datasets/
+checkpoints/
+slurm_logs/
+*.ckpt
+*.pt
+*.pth
+*.npz
+*.h5
+*.exr
+*.mov
+*.png
+*.mp4
+*.webp
+!media/*.mp4
+!media/*.webp

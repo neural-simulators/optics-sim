@@ -1,0 +1,224 @@
+"""Offline integrity checks for the static Optics Sim gallery. Uses only Python's standard library."""
+
+from __future__ import annotations
+
+import csv
+import json
+from collections import Counter
+from hashlib import sha256
+from html.parser import HTMLParser
+from math import isclose, isfinite
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def read(name):
+    return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+
+def digest(path):
+    h = sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.local = []
+        self.ids = set()
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if "id" in values:
+            require(values["id"] not in self.ids, "Duplicate HTML ID")
+            self.ids.add(values["id"])
+        for key in ("href", "src", "poster"):
+            if key in values:
+                url = urlsplit(values[key])
+                if not url.netloc and url.path and url.path != "./":
+                    self.local.append(url.path)
+
+
+def check_csv(slug, clip, data, *, longer=False):
+    name = slug + ("-extended" if longer else "")
+    with (ROOT / f"traces/{name}.csv").open(newline="") as f:
+        reader = csv.DictReader(f)
+        columns = reader.fieldnames
+        rows = list(reader)
+    count = clip["control" if longer else "count"]
+    expected = count["count"] if longer else count
+    require(len(rows) == expected, f"Missing sample in {name}")
+    factor = {
+        "s": 1,
+        "ms": 1000,
+        "fs": 1.0e15,
+        "ns": 1.0e9,
+        "mm": 1.0e3,
+        "°": 180 / 3.141592653589793,
+    }[data["unit"]]
+    source = {
+        "s": "times_s",
+        "ms": "times_s",
+        "fs": "times_s",
+        "ns": "delay_s",
+        "mm": "distance_m",
+        "°": "angle_rad",
+    }[data["unit"]]
+    require(columns[0:2] == ["sample", source], f"Wrong clock for {name}")
+    required = {key + "_" + s for key in clip["runs"] for s in data["signals"]}
+    require(
+        set(columns[2 + (factor != 1) :]) == required, f"Trace names changed in {name}"
+    )
+    times = []
+    for i, row in enumerate(rows):
+        require(
+            all(isfinite(float(v)) for v in row.values()) and int(row["sample"]) == i,
+            f"Bad CSV row {name} {i}",
+        )
+        time = float(row[source]) * factor
+        times.append(time)
+        if factor != 1:
+            require(
+                isclose(time, float(row[columns[2]]), abs_tol=1e-10),
+                f"Axis conversion {name}",
+            )
+        if not longer:
+            require(
+                isclose(time, data["ticks"][i], abs_tol=1e-10), f"Axis mismatch {name}"
+            )
+            for key, item in data["signals"].items():
+                for j, trial in enumerate(clip["runs"]):
+                    require(
+                        float(row[trial + "_" + key]) == item["values"][j][i],
+                        f"CSV mismatch {name} {i}",
+                    )
+    step = times[1] - times[0]
+    require(
+        step > 0
+        and all(
+            isclose(times[i] - times[i - 1], step, abs_tol=1e-8)
+            for i in range(1, len(times))
+        ),
+        f"Uneven times {name}",
+    )
+    if longer:
+        require(
+            times[-1] > data["ticks"][-1] and isclose(times[-1], count["duration"]),
+            f"Invalid longer run {name}",
+        )
+
+
+def verify():
+    clips = read("clips.json")
+    text = read("experiments.json")
+    data = read("measurements.json")
+    hashes = read("checksums.json")
+    require(set(clips) == set(data) and len(clips) == 16, "Incomplete gallery")
+    require(
+        {c["key"] for c in clips.values()} == set(text) == set("JSFRWVAQMPLKTDEB"),
+        "Incomplete families",
+    )
+    require(
+        Counter(len(c["modalities"]) for c in clips.values()) == {1: 4, 2: 8, 3: 4},
+        "Invalid modality counts",
+    )
+    assets = set()
+    seen = set()
+    for slug, c in clips.items():
+        k = c["key"]
+        desc = text[k]
+        n = c["count"]
+        require(
+            len(c["engines"]) == 2
+            and all(e and e in c["engine"] for e in c["engines"]),
+            f"Missing solver for {slug}",
+        )
+        require(
+            c["runs"] == [k + "0", k + "1"] and len(set(desc["labels"])) == 2,
+            f"Case identity {slug}",
+        )
+        require(
+            not seen.intersection(c["source_sha256"])
+            and len(set(c["source_sha256"])) == 2,
+            f"Duplicate input {slug}",
+        )
+        seen.update(c["source_sha256"])
+        require(
+            0 <= c["poster"] < n and n == len(data[slug]["ticks"]) == c["shape"][0],
+            f"Clock mismatch {slug}",
+        )
+        require(c["fps"] > 0 and len(c["videos"]) == len(c["views"]) == 2, slug)
+        require(desc["metric"] in data[slug]["signals"], f"Bad default signal {slug}")
+        for signal in data[slug]["signals"].values():
+            require(
+                len(signal["values"]) == 2
+                and all(len(x) == n for x in signal["values"]),
+                slug,
+            )
+        for j, v in enumerate(c["videos"]):
+            name = v["name"]
+            require(
+                name == slug + ("-field" if j else "") and v["size"] == [1920, 704],
+                name,
+            )
+            require(len(v["max_rgb_mae"]) == 2 and max(v["max_rgb_mae"]) <= 6.0, name)
+            video = ROOT / f"media/{name}.mp4"
+            require(0 < video.stat().st_size == v["bytes"] < 95_000_000, name)
+            with video.open("rb") as f:
+                header = f.read(1 << 20)
+                require(
+                    header[4:8] == b"ftyp"
+                    and 0 < header.find(b"moov") < header.find(b"mdat"),
+                    f"Invalid MP4 {name}",
+                )
+            assets.update([f"media/{name}.mp4", f"media/{name}.webp"])
+        assets.update([f"media/{slug}-thumb.webp", f"traces/{slug}.csv"])
+        check_csv(slug, c, data[slug])
+        require(
+            ("control" in c) == ("longer" in desc) == (k in "SFRAQ"),
+            f"Missing sensitivity study {slug}",
+        )
+        if "control" in c:
+            assets.add(f"traces/{slug}-extended.csv")
+            check_csv(slug, c, data[slug], longer=True)
+    files = {
+        str(p.relative_to(ROOT))
+        for folder in ("media", "traces")
+        for p in (ROOT / folder).iterdir()
+    }
+    require(files == assets, f"Extra or missing media {files ^ assets}")
+    require(
+        set(hashes) == assets | {"clips.json", "measurements.json", "videos.html"},
+        "Incomplete manifest",
+    )
+    for filename, expected in hashes.items():
+        require(digest(ROOT / filename) == expected, f"Digest failed for {filename}")
+    for page in ("index.html", "videos.html"):
+        parser = Links()
+        parser.feed((ROOT / page).read_text())
+        for filename in parser.local:
+            require((ROOT / filename).is_file(), f"Missing {filename} in {page}")
+        if page == "videos.html":
+            require(
+                set(parser.local)
+                >= {f for f in assets if "-thumb" not in f and "-field.webp" not in f},
+                "Video index",
+            )
+    print(
+        f"{len(clips)} families, {len(seen)} records, {len(hashes)} verified files, "
+        f"{sum(c['count'] for c in clips.values())} paired samples per view"
+    )
+
+
+if __name__ == "__main__":
+    verify()
