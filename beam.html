@@ -91,6 +91,13 @@
         </div>
         <svg id="history" role="img" aria-label="Spot shift versus elapsed seconds. Use the time slider to select a sample."></svg>
         <p id="observation"></p>
+        <div class="arrival">
+          <dl>
+            <div><dt>Mean travel time</dt><dd id="delay"></dd></div>
+            <div><dt>Power from 1 mW</dt><dd id="received"></dd></div>
+          </dl>
+          <p>From rim to detector for <span id="medium"></span>. Direct light only, with constant refractive indices. <a href="traces/moving-jar-flight.csv" download>Time and power CSV</a></p>
+        </div>
       </section>
     </div>
     <details>
@@ -98,6 +105,8 @@
       <p>The three orange rays show a vertical slice through an 8 mm circular beam. The dashed line continues straight down from the source. The dot on the detector marks the power-weighted center of 8,192 rays across the entire beam. Positive shifts point right. The detector stays 44 mm below the 6 mm glass base.</p>
       <p>The plinth moves 18 mm to each side. Compare 0, 1.2 and 2.4 seconds. The jar returns to the same position at all three times. The beam clears the central rod, which forms the inner boundary of the liquid. The 32 liquid modes retain the effect of past accelerations. Centering the jar replays that same slosh profile, so it isolates a change in the light path.</p>
       <p>All four liquids use the same motion. Only the <a href="https://openstax.org/books/university-physics-volume-3/pages/1-1-the-propagation-of-light">refractive index at 589 nm and 20 °C</a> changes. The glass match is an ideal control with an index of 1.470. The calculation traces direct transmission, including Fresnel losses. It omits internal reflections and differences in viscosity and density.</p>
+      <p>The slider measures jar motion in seconds. The light travels from the plane of the jar rim to the detector in about 1,000 picoseconds (1 nanosecond). For each path we multiply each segment length by its refractive index and divide the sum by the speed of light in vacuum. The mean weights each ray by its transmitted power. A real pulse can travel at a different speed because its <a href="https://www.rp-photonics.com/group_index.html">group index</a> can differ from the tabulated index.</p>
+      <p>For 1 mW entering the jar, we sum the direct power over the whole detector. Sloshing can move the spot by millimeters with almost no change in that sum. A small detector could miss much of the beam.</p>
       <p>The <a href="./#moving-jar">paired movies</a> use two horizontal sheets and a different surface probe that travels with the jar and ends in the liquid. Here the beam is stationary and passes all the way through the base.</p>
     </details>
   </main>

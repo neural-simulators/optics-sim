@@ -15,6 +15,7 @@ const seek = byId('time')
 const graph = byId('history')
 const play = byId('run')
 const readings = {}
+const flights = new Map()
 let records, geometry, trace, point, frameRequest, epoch
 const center = 46
 const beam = [42,center,50]
@@ -36,6 +37,7 @@ function buildTable() {
     radio.type = 'radio'
     radio.name = 'liquid'
     radio.value = key
+    if (key==='matched') row.title='A liquid with the same index as the glass'
     radio.checked = key===liquid
     radio.onchange = () => { liquid=key; refresh() }
     title.append(radio, name)
@@ -125,6 +127,9 @@ function show(i) {
   for (const key of Object.keys(readings)) {
     readings[key].textContent=signed(records[sample][key+'_'+mode+'_mm'])
   }
+  const light=flights.get([sample,mode,liquid].join('/'))
+  byId('delay').textContent=light.mean_ps.toFixed(1)+' ps'
+  byId('received').textContent=light.transmittance.toFixed(4)+' mW'
   draw(sample)
   point(sample)
 }
@@ -133,6 +138,7 @@ function refresh() {
   trace=records.map(r=>r[liquid+'_'+mode+'_mm'])
   byId('fluid-label').textContent=names[liquid]
   byId('selection').textContent=names[liquid]
+  byId('medium').textContent=liquid==='matched'?'the glass-matched liquid':names[liquid].toLowerCase()
   byId('description').textContent=descriptions[mode]
   const extent=Math.max(...trace)-Math.min(...trace)
   const error=Math.max(...trace.map((v,i)=>Math.abs(v-records[i][liquid+'_shift_mm'])))
@@ -200,11 +206,29 @@ async function read(name) {
   return name.endsWith('.json')?response.json():response.text()
 }
 
-async function init() {
-  const [view,csv]=await Promise.all([read('beam.json'),read('traces/moving-jar-window.csv')])
+function table(csv) {
+  // Both exports have simple, unquoted fields and two possible text columns.
   const [head,...rows]=csv.trim().split(/\r?\n/)
   const columns=head.split(',')
-  records=rows.map(row=>Object.fromEntries(row.split(',').map((v,i)=>[columns[i],Number(v)])))
+  return rows.map(row=>Object.fromEntries(row.split(',').map((v,i)=>{
+    const name=columns[i]
+    return [name,name==='liquid'||name==='mode'?v:Number(v)]
+  })))
+}
+
+async function init() {
+  const [view,windowCsv,flightCsv]=await Promise.all([
+    read('beam.json'),read('traces/moving-jar-window.csv'),read('traces/moving-jar-flight.csv')
+  ])
+  records=table(windowCsv)
+  for (const row of table(flightCsv)) {
+    if (row.time_s!==records[row.sample]?.time_s || row.index!==view.indices[row.liquid] ||
+        Math.abs(row.shift_mm-records[row.sample][row.liquid+'_'+row.mode+'_mm'])>1e-9)
+      throw new Error('Flight times and detector positions disagree')
+    flights.set([row.sample,row.mode,row.liquid].join('/'),row)
+  }
+  if (flights.size!==records.length*Object.keys(names).length*modeButtons.length)
+    throw new Error('Missing beam readings')
   geometry=view
   if (records.length!==289 || records.length!==view.surface_um.length || records.some((r,i)=>r.sample!==i)) {
     throw new Error('Mismatched jar and detector samples')

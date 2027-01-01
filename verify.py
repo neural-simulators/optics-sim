@@ -272,7 +272,54 @@ def check_liquids(slug, clip, data):
         and round(float(checks[0]["mean_rod_effect_pct"]), 2) == 44.26,
         "Water reflections",
     )
-    return {summary, times, window, reflections}
+    flight = f"traces/{slug}-flight.csv"
+    check_flight(flight, probe, view["indices"])
+    return {summary, times, window, reflections, flight}
+
+
+def check_flight(path, poses, indices):
+    expected = {
+        (i, mode, medium)
+        for i in range(len(poses))
+        for mode in ("shift", "zero_pose", "level")
+        for medium in indices
+    }
+    with (ROOT / path).open(newline="") as f:
+        for row in csv.DictReader(f):
+            i, mode, medium = int(row["sample"]), row["mode"], row["liquid"]
+            expected.remove((i, mode, medium))
+            pose, n = poses[i], indices[medium]
+            require(
+                row["time_s"] == pose["time_s"] and float(row["index"]) == n,
+                "Flight clock and index",
+            )
+            shift = float(row["shift_mm"])
+            require(
+                abs(shift - float(pose[f"{medium}_{mode}_mm"])) < 1e-9,
+                "Flight alignment",
+            )
+            weight = float(row["transmittance"])
+            require(0 < weight <= 1, "Transmitted fraction")
+            if mode == "shift":
+                require(
+                    isclose(
+                        weight, float(pose[medium + "_transmittance"]), rel_tol=1e-12
+                    ),
+                    "Direct power",
+                )
+            mean, spread = float(row["mean_ps"]), float(row["rms_ps"])
+            lo, hi = float(row["first_sampled_ps"]), float(row["last_sampled_ps"])
+            require(
+                900 < lo <= mean <= hi < 1100 and 0 <= spread <= (hi - lo) / 2 + 1e-10,
+                "Delay moments",
+            )
+            if mode == "level" or i == 0:
+                flat = (0.1 + n * 0.11 + 1.47 * 0.006 + 0.044) * 1e12 / 299792458
+                require(
+                    isclose(mean, flat, rel_tol=1e-12) and spread == 0,
+                    "Level flight path",
+                )
+    require(not expected, "Missing flight times")
 
 
 def check_floor(clip, data):

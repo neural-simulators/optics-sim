@@ -45,13 +45,19 @@ The supplemental comparison holds the drive, liquid motion and glass index (1.47
 - `target_mW` uses the same 12 whole columns as the movie, spanning 7.5 mm. `partial_mW` weights fractional edge columns to cover 8 mm. `shift_mm` follows a separate vertical probe through the free surface. The summary reports its peak-to-peak excursion.
 - `max_weight_error` and `max_screen_error_m` compare the ray tracer with an independent solution for concentric cylinders. These test the numerical implementation under shared assumptions.
 
-### Two additional checks on the jar
+### A fixed beam through the base and a check on reflections
 
 [Trace the beam through the glass base](https://neural-simulators.github.io/optics-sim/beam.html). Compare the moving jar, a centered jar with the same relative liquid motion, and a moving jar with a flat surface. Changing the liquid alters the index alone. Select 0, 1.2 and 2.4 s to see different surface profiles at the same vessel position.
 
 The [glass base experiment](traces/moving-jar-window.csv) uses the same poses. A stationary 8 mm beam aimed 46 mm right of the origin crosses the moving surface, 6 mm of glass and 44 mm of air. In contrast, the video’s surface probe moves with the jar and ends in the liquid. In this file `shift_mm` is the full prediction. `zero_pose_mm` holds the jar at the center while replaying the surface relative to it. `level_mm` keeps the drive and flattens the liquid. The maximum change in the spot for water is 1.17 mm in the first control and 4.91 mm in the second. `transmittance` is the fraction of incident power in the direct beam. We used 8,192 rays per observation.
 
 The cross section in `beam.json` uses the signed radial displacement `surface_um` at 801 radii for each of the 289 poses. The far side of this diameter takes the opposite sign. For each liquid and each of `shift` and `zero_pose`, `paths_um` gives three rays in the plane y = 0 at x = 42, 46 and 50 mm. Each ray stores its entry height and its three horizontal coordinates at the top of the glass, bottom of the glass and detector. We round the drawing coordinates to the nearest micrometer. The plotted spot uses the full beam from the CSV. A level surface gives straight rays.
+
+The [flight time and power CSV](traces/moving-jar-flight.csv) contains all 289 samples × 3 motion settings × 4 indices. The slider follows motion time in seconds. Each row tracks direct light from the plane of the rim, 210 mm above the inside floor of the jar, to the detector 50 mm below that floor.
+
+- `transmittance` is the fraction of incident power received over the entire spot. With 1 mW entering the jar it also gives the output in mW. The same fraction applies to the energy of a flash under these assumptions.
+- `mean_ps` is the power-weighted travel time and `rms_ps` is the power-weighted standard deviation, both in picoseconds. `first_sampled_ps` and `last_sampled_ps` give the range of the simulated paths. The model treats each refractive index as constant. A real optical pulse requires the [group index](https://www.rp-photonics.com/group_index.html) and a spectral model.
+- The flight times are idealized calculations. The displayed digits help compare cases. They do not describe the precision of a physical instrument.
 
 The [reflection check](traces/moving-jar-reflections.csv) follows both reflected and transmitted rays using Mitsuba’s cylinder intersections and polarized Fresnel coefficients. We reuse a grid of 131,072 launch positions across the union of translated beam footprints, with a cutoff of 10⁻⁷ of each initial ray’s power and up to 48 interfaces. The first four rows use the submerged rod. The air row checks the upper sheet.
 

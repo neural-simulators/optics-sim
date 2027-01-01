@@ -196,6 +196,11 @@ def check_floor(page, root: Path, url: str):
 def check_beam(page, root: Path, url: str):
     with (root / "traces/moving-jar-window.csv").open() as source:
         records = list(csv.DictReader(source))
+    with (root / "traces/moving-jar-flight.csv").open() as source:
+        flights = {
+            (int(r["sample"]), r["mode"], r["liquid"]): r
+            for r in csv.DictReader(source)
+        }
     page.goto(url + "#moving-jar?liquids=1")
     page.locator("#liquids a[href='beam.html']").click()
     page.locator("#lab").wait_for()
@@ -214,6 +219,15 @@ def check_beam(page, root: Path, url: str):
                         s.dispatchEvent(new Event('change'))
                     }""",
                     i,
+                )
+                flight = flights[i, mode, key]
+                assert (
+                    page.locator("#delay").text_content()
+                    == f"{float(flight['mean_ps']):.1f} ps"
+                )
+                assert (
+                    page.locator("#received").text_content()
+                    == f"{float(flight['transmittance']):.4f} mW"
                 )
                 reading = page.locator("#spot-label").text_content()
                 assert page.locator(f"#reading-{key}").text_content() == reading
@@ -250,6 +264,10 @@ def check_beam(page, root: Path, url: str):
             return Math.abs(line.points.getItem(288).x - (plot.clientWidth-14)) < .1
         }""")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), w
+        assert page.evaluate("""()=>{
+            const [a,b]=[...document.querySelectorAll(".arrival dd")].map(el=>el.getBoundingClientRect())
+            return a.top===b.top && a.right<=b.left && b.right<=innerWidth
+        }"""), w
     page.locator("#movies").click()
     ready(page, "moving-jar")
     log("beam", liquids=4, modes=3, frames=len(records))
@@ -458,7 +476,7 @@ def check_page(browser, root: Path, out: Path, url: str, full: bool, screenshots
         page.goto(url + "videos.html")
         assert page.locator("article").count() == len(clips)
         assert page.locator("article a[href$='.mp4']").count() == 2 * len(clips)
-        assert page.locator("article a[href$='.csv']").count() == len(clips) + 5 + 4
+        assert page.locator("article a[href$='.csv']").count() == len(clips) + 5 + 5
         capture(page, "directory")
         check_floor(page, root, url)
         check_beam(page, root, url)
