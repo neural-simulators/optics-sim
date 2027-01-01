@@ -127,6 +127,11 @@
             <a id="liquid-summary" download>Liquid comparison CSV</a>
             <a id="liquid-traces" download>Liquid traces CSV</a>
           </div>
+          <h3>Why the liquid motion matters</h3>
+          <p>Compare the surface probe at <a href="#moving-jar?signal=shift_mm&amp;sample=0">0 s</a> and <a href="#moving-jar?signal=shift_mm&amp;sample=144">1.2 s</a>. The jar returns to the same position. The water is still moving, and the beam shifts 2.39 mm.</p>
+          <p>In a separate test, a fixed beam passed through the moving surface and a clear glass base. Holding the jar at the center changed the predicted spot in water by up to 1.17 mm. Treating the water as flat changed it by up to 4.91 mm. <a href="traces/moving-jar-window.csv" download>Glass base CSV</a></p>
+          <h3>What the direct rays miss</h3>
+          <p>We also traced reflected paths in Mitsuba. They contributed 0.32% of the light reaching the lower screen in water. Including them changed the rod effect from 44.06% to 44.26%. <a href="traces/moving-jar-reflections.csv" download>Reflection check CSV</a></p>
         </details>
         <h2>How to read the views</h2>
         <p id="guide"></p>

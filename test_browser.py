@@ -233,7 +233,15 @@ def check_page(browser, root: Path, out: Path, url: str, full: bool, screenshots
     assert page.locator("#liquids table").evaluate(
         "el=>el.getBoundingClientRect().top<innerHeight"
     )
-    page.locator("#liquids summary").click()
+    for name in ("window", "reflections"):
+        assert page.locator(
+            f"#liquids a[href='traces/moving-jar-{name}.csv']"
+        ).is_visible()
+    page.locator("#liquids a[href$='sample=144']").click()
+    ready(page, "moving-jar")
+    frame(page, 144, 30)
+    assert page.locator("#metric").input_value() == "shift_mm"
+    assert "−2.386" in page.locator("#readA").inner_text()
     log("controls", status="ok")
     for width in [390, 320, 768]:
         page.set_viewport_size({"width": width, "height": 844})
@@ -302,7 +310,7 @@ def check_page(browser, root: Path, out: Path, url: str, full: bool, screenshots
         page.goto(url + "videos.html")
         assert page.locator("article").count() == len(clips)
         assert page.locator("article a[href$='.mp4']").count() == 2 * len(clips)
-        assert page.locator("article a[href$='.csv']").count() == len(clips) + 5 + 2
+        assert page.locator("article a[href$='.csv']").count() == len(clips) + 5 + 4
         capture(page, "directory")
     assert not failures, failures
     page.close()

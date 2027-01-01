@@ -191,7 +191,53 @@ def check_liquids(slug, clip, data):
                 isclose(operation(values), item[expected], rel_tol=1e-12),
                 f"{name} {expected}",
             )
-    return {summary, times}
+    window = f"traces/{slug}-window.csv"
+    reflections = f"traces/{slug}-reflections.csv"
+    with (ROOT / window).open(newline="") as f:
+        probe = list(csv.DictReader(f))
+    require(len(probe) == len(traces), "Window study length")
+    for i, (pose, t) in enumerate(zip(probe, traces)):
+        require(
+            pose["sample"] == t["sample"]
+            and pose["time_s"] == t["times_s"]
+            and pose["pose_x_m"] == t["drive_m"],
+            f"Glass base pose {i}",
+        )
+        require(all(isfinite(float(v)) for v in pose.values()), window)
+        for liquid in rows:
+            medium = liquid["liquid"]
+            require(
+                0 < float(pose[medium + "_transmittance"]) <= 1
+                and abs(float(pose[medium + "_level_mm"])) < 1e-9,
+                f"Window control {medium}",
+            )
+    for kind, mm in (("zero_pose", 1.17), ("level", 4.91)):
+        delta = max(
+            abs(float(p["water_shift_mm"]) - float(p["water_" + kind + "_mm"]))
+            for p in probe
+        )
+        require(round(delta, 2) == mm, f"Window effect {kind}")
+    with (ROOT / reflections).open(newline="") as f:
+        checks = list(csv.DictReader(f))
+    require(
+        [c["medium"] for c in checks] == [r["liquid"] for r in rows] + ["air"],
+        "Mitsuba cases",
+    )
+    for r in checks:
+        for key, value in r.items():
+            if key != "medium" and not (
+                r["medium"] == "air" and key == "mean_rod_effect_pct"
+            ):
+                require(
+                    isfinite(float(value)) and float(value) >= 0,
+                    f"Reflection control {key}",
+                )
+    require(
+        round(float(checks[0]["mean_reflected_pct"]), 2) == 0.32
+        and round(float(checks[0]["mean_rod_effect_pct"]), 2) == 44.26,
+        "Water reflections",
+    )
+    return {summary, times, window, reflections}
 
 
 def verify():

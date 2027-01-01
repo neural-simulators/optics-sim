@@ -35,6 +35,16 @@ The supplemental comparison holds the drive, liquid motion and glass index (1.47
 - `target_mW` uses the same 12 whole columns as the movie, spanning 7.5 mm. `partial_mW` weights fractional edge columns to cover 8 mm. `shift_mm` follows a separate vertical probe through the free surface. The summary reports its peak-to-peak excursion.
 - `max_weight_error` and `max_screen_error_m` compare the ray tracer with an independent solution for concentric cylinders. These test the numerical implementation under shared assumptions.
 
+### Two additional checks on the jar
+
+The [glass base experiment](traces/moving-jar-window.csv) uses the same poses. A stationary 8 mm beam aimed 46 mm right of the origin crosses the moving surface, 6 mm of glass and 44 mm of air. In contrast, the video’s surface probe moves with the jar and ends in the liquid. In this file `shift_mm` is the full prediction. `zero_pose_mm` holds the jar at the center while replaying the surface relative to it. `level_mm` keeps the drive and flattens the liquid. The maximum change in the spot for water is 1.17 mm in the first control and 4.91 mm in the second. `transmittance` is the fraction of incident power in the direct beam. We used 8,192 rays per observation.
+
+The [reflection check](traces/moving-jar-reflections.csv) follows both reflected and transmitted rays using Mitsuba’s cylinder intersections and polarized Fresnel coefficients. We reuse a grid of 131,072 launch positions across the union of translated beam footprints, with a cutoff of 10⁻⁷ of each initial ray’s power and up to 48 interfaces. The first four rows use the submerged rod. The air row checks the upper sheet.
+
+- `mean_reflected_pct` divides the energy arriving on paths with a reflection by all energy received over the recording. `max_extra_strip_mW` is the largest additional power in the 7.5 mm strip, with `extra_over_peak_pct` relative to its peak total power.
+- `max_direct_error_pct` compares the two direct solutions. `max_grid_change_pct` compares total profiles with 65,536 and 131,072 launch points. `max_tail_and_advance_change_pct` repeats the smaller grid at a cutoff of 10⁻⁸ and depth 72, halving the ray advance to 5 µm. All three use the largest relative sum of absolute differences across recorded poses.
+- `max_incident_unresolved_pct` bounds untraced energy as a percentage of the incident sheet at the worst pose. The exact match removes the inner interfaces analytically. The air sheet has no liquid comparison, so its rod-effect cell is blank.
+
 `checksums.json` covers the generated media, traces, two data files and the file directory. Full-resolution simulation states and inputs remain in the research archive.
 
 ## Local verification
