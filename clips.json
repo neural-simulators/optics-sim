@@ -60,7 +60,86 @@
           1.870864898989899
         ]
       }
-    ]
+    ],
+    "liquid_check": {
+      "source": "https://openstax.org/books/university-physics-volume-3/pages/1-1-the-propagation-of-light",
+      "table": "1.1",
+      "vacuum_wavelength_nm": 589,
+      "temperature_C": 20,
+      "assumptions": "Air index 1. Idealized 1.47 glass. Same prescribed motion, rod and free surface in every case. Direct transmission only.",
+      "summary": [
+        {
+          "liquid": "water",
+          "n": 1.333,
+          "exit_deg": -10.190361926777342,
+          "rod_delta_deg": -7.81884948587848,
+          "mean_profile_change_pct": 44.05749417897716,
+          "peak_center_mW": 3.8747349628590064,
+          "peak_partial_cells_mW": 3.8936667629905894,
+          "probe_excursion_mm": 5.015947135267671,
+          "mean_TIR_pct": 0.0,
+          "max_weight_error": 4.175993752186802e-12,
+          "max_screen_error_m": 2.9463098627502404e-12
+        },
+        {
+          "liquid": "ethanol",
+          "n": 1.361,
+          "exit_deg": -8.590927738820335,
+          "rod_delta_deg": -6.0600874267299885,
+          "mean_profile_change_pct": 45.09777476366537,
+          "peak_center_mW": 3.6085251110635674,
+          "peak_partial_cells_mW": 3.6779068392741334,
+          "probe_excursion_mm": 5.32566763463948,
+          "mean_TIR_pct": 0.0,
+          "max_weight_error": 3.2560343310450435e-12,
+          "max_screen_error_m": 3.489653011001792e-12
+        },
+        {
+          "liquid": "matched",
+          "n": 1.47,
+          "exit_deg": -3.093161086426793,
+          "rod_delta_deg": 0.0,
+          "mean_profile_change_pct": 1.304448943723622e-16,
+          "peak_center_mW": 1.7822725519827367,
+          "peak_partial_cells_mW": 1.8814493923359528,
+          "probe_excursion_mm": 6.41894387253808,
+          "mean_TIR_pct": 0.0,
+          "max_weight_error": 4.440892098500626e-16,
+          "max_screen_error_m": 1.5265566588595902e-16
+        },
+        {
+          "liquid": "glycerin",
+          "n": 1.473,
+          "exit_deg": -2.956128799960856,
+          "rod_delta_deg": 0.1513299665879248,
+          "mean_profile_change_pct": 12.88993343734213,
+          "peak_center_mW": 1.8134266267768937,
+          "peak_partial_cells_mW": 1.894733650865761,
+          "probe_excursion_mm": 6.4467455116180155,
+          "mean_TIR_pct": 0.05599817190203287,
+          "max_weight_error": 5.198223795854773e-11,
+          "max_screen_error_m": 8.3606385703483e-13
+        }
+      ],
+      "samples": 289,
+      "rays_per_sheet": 32768,
+      "impact_m": 0.008,
+      "aperture_whole_m": 0.007500000000000173,
+      "aperture_partial_m": 0.008000000000000194,
+      "input_hashes": {
+        "J0": "785186879d38f98a9ac2ce2d1c019edb86adeb4d2e730f8c37a78f6cecf59c4d",
+        "J1": "dbd153a56cc17bda9380ea7fb4bca29b4a8f9401acfb64ee19eff83c856c7a62"
+      },
+      "source_hashes": {
+        "liquids.py": "063ac40519596a86e3e0ee2e1d2c71308f5646e2fac335efce39429bd8c6b1c9",
+        "jar.py": "c0d404b7098c8164d0135e13b31a5f9c8efa08558dfe5e1273086945bc2f061b",
+        "rays.py": "b05e5d70f99e55e5d8e44d4fa7d852ddd40f99c35c28423d823a9a2063d80b33"
+      },
+      "files": {
+        "liquids.csv": "192dfb00dced8afda96bd4939a6bce309fdb4d7e2492cf28fe48e3f4b750be0d",
+        "profiles.npz": "5fcf8429e4eb0d499b6c31ea59af8d00a486281a53bcc26a717c5c32ae34442e"
+      }
+    }
   },
   "tank-baffle": {
     "key": "S",

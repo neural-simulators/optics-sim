@@ -222,8 +222,17 @@ dialog p a+a {margin-left:20px}
 }
 @media (prefers-reduced-motion:reduce) {*,*::before,*::after {transition:none!important}}
 
-#control {margin-top:10px;border:0}
-#control summary {padding:4px 0;color:var(--accent)}
+#control,#liquids {margin-top:10px;border:0}
+#control summary,#liquids summary {padding:4px 0;color:var(--accent)}
+#liquids table {width:100%;max-width:62ch;border-collapse:collapse;margin:12px 0;text-align:right;font-size:.94rem}
+#liquids th,#liquids td {padding:8px 4px;border-bottom:1px solid var(--hair)}
+#liquids th {font-weight:600}
+#liquids th:first-child {text-align:left;padding-left:0}
+#liquids thead {color:var(--muted)}
+@media (max-width:420px) {
+  #liquids table {font-size:.82rem}
+  #liquids th,#liquids td {padding:6px 2px}
+}
 #long-traces {display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:.91rem}
 #nameA,#nameB {font-weight:500}
 @media (max-width:1120px) {

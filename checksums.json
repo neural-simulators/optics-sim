@@ -1,5 +1,7 @@
 {
   "traces/moving-jar.csv": "f4f4e61758df24eeb4e2621d3df28513274ce4b4be85feb58b5d19ff41aba129",
+  "traces/moving-jar-liquids.csv": "192dfb00dced8afda96bd4939a6bce309fdb4d7e2492cf28fe48e3f4b750be0d",
+  "traces/moving-jar-liquid-traces.csv": "df504eeff31598932c30020a7ab2e794ad522e1438da04885de928086bc13b9d",
   "media/moving-jar-thumb.webp": "bdb790fc402ef1ef3ab0a243c35959123055fb5f1623e9d226f3d2057847364b",
   "media/moving-jar.mp4": "289cf8481e61c8535d3b4d8081023edd29784c2a83db124bed5bd4e3250d94c2",
   "media/moving-jar.webp": "9320a7ad6c68de8952ab51c6dde1968cf8a3d34b32e9090338ef25742b453a49",
@@ -100,7 +102,7 @@
   "media/polarization.webp": "1b3fa7dd22446dec470c16a7bd5dd5deebc8eeb4706cb3df3c39e5b9e314cf66",
   "media/polarization-field.mp4": "2fd8b31d5197a8d537c470cb13d842ea05acfa4c73522880dc14d452689bd904",
   "media/polarization-field.webp": "f79ba078f13b75de090af4e9e1908342a3e0b2e7656f365afd41f7908863fa9e",
-  "clips.json": "c749f7771b8439fa8252822cbd6102235769f2fe13eca49d851b9e6f48cd7321",
+  "clips.json": "1b00d0311f90b25d5d856cbe1465cd117cad4c3466d3365a5433a58a4c53135d",
   "measurements.json": "e5518c418a472eed68815df0d80b14d07a362d25aa31e4db3bad454dac4b95f5",
-  "videos.html": "57d2128455cc046e02387faf76f2545bea449879b43aaafde983c5663ec1b077"
+  "videos.html": "19629456851657741410920a85e46d24fd82b8599ef62eeec0dae0d92cfd8b36"
 }

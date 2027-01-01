@@ -114,6 +114,20 @@
           <p id="longer"></p>
           <a id="long-traces" download data-icon="save">Download longer traces</a>
         </details>
+        <details id="liquids" hidden>
+          <summary>Compare water, ethanol and glycerin</summary>
+          <p>We replayed all 289 poses with four refractive indices. Only the index changed. Each row compares the light passing through the submerged rod with the same setup without the rod.</p>
+          <table aria-label="Effect of the rod at different liquid refractive indices">
+            <thead><tr><th scope="col">Liquid</th><th scope="col">Index</th><th scope="col">Extra bend</th><th scope="col">Pattern change</th></tr></thead>
+            <tbody id="liquid-rows"></tbody>
+          </table>
+          <p>A ray enters 8 mm to the right of the jar axis. Negative angles mean the rod turns it farther left. The pattern change measures the average effect on the whole lower screen. Glycerin comes close to the glass index, yet the pattern still changes by nearly 13%. An exact match removes the rod’s effect. The jar itself still bends the light.</p>
+          <p>The <a id="indices-source">liquid indices at 589 nm and 20 °C</a> come from OpenStax. The exact match is an ideal control. All four cases use the same liquid motion, so they exclude differences in viscosity and density.</p>
+          <div class="filelinks">
+            <a id="liquid-summary" download>Liquid comparison CSV</a>
+            <a id="liquid-traces" download>Liquid traces CSV</a>
+          </div>
+        </details>
         <h2>How to read the views</h2>
         <p id="guide"></p>
         <p id="scale-note" hidden>The asinh color scale makes faint signals easier to see by compressing bright values. Read the values from the ticks.</p>

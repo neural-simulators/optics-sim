@@ -118,6 +118,82 @@ def check_csv(slug, clip, data, *, longer=False):
         )
 
 
+def check_liquids(slug, clip, data):
+    study = clip["liquid_check"]
+    summary = f"traces/{slug}-liquids.csv"
+    times = f"traces/{slug}-liquid-traces.csv"
+    require(digest(ROOT / summary) == study["files"]["liquids.csv"], summary)
+    require(
+        study["input_hashes"] == dict(zip(clip["runs"], clip["source_sha256"])),
+        "Jar lineage",
+    )
+    require(study["samples"] == clip["count"] == 289, "Jar poses")
+    require(
+        (study["vacuum_wavelength_nm"], study["temperature_C"], study["impact_m"])
+        == (589, 20, 0.008),
+        "Liquid conditions",
+    )
+    with (ROOT / summary).open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    require(
+        [r["liquid"] for r in rows] == ["water", "ethanol", "matched", "glycerin"],
+        "Liquid list",
+    )
+    require(len(rows) == len(study["summary"]), "Liquid summary length")
+    with (ROOT / times).open(newline="") as f:
+        traces = list(csv.DictReader(f))
+    require(len(traces) == study["samples"], times)
+    signals = data["signals"]
+    for i, trace in enumerate(traces):
+        require(
+            int(trace["sample"]) == i and float(trace["times_s"]) == data["ticks"][i],
+            "Liquid time",
+        )
+        require(all(isfinite(float(v)) for v in trace.values()), times)
+        require(
+            isclose(
+                float(trace["drive_m"]) * 1000,
+                signals["drive_mm"]["values"][0][i],
+                rel_tol=1e-6,
+                abs_tol=1e-10,
+            ),
+            "Jar pose",
+        )
+        for j, liquid in enumerate(("water", "matched")):
+            for metric, signal in (
+                ("target_mW", "target_mW"),
+                ("shift_mm", "shift_mm"),
+                ("change_pct", "rod_change_pct"),
+            ):
+                require(
+                    isclose(
+                        float(trace[liquid + "_" + metric]),
+                        signals[signal]["values"][j][i],
+                        rel_tol=1e-6,
+                        abs_tol=1e-10,
+                    ),
+                    f"Jar {liquid} {metric} {i}",
+                )
+    for row, item in zip(rows, study["summary"]):
+        require(
+            {k: v if k == "liquid" else float(v) for k, v in row.items()} == item,
+            "Liquid summary",
+        )
+        name = row["liquid"]
+        for metric, expected, operation in (
+            ("target_mW", "peak_center_mW", max),
+            ("partial_mW", "peak_partial_cells_mW", max),
+            ("change_pct", "mean_profile_change_pct", lambda x: sum(x) / len(x)),
+            ("shift_mm", "probe_excursion_mm", lambda x: max(x) - min(x)),
+        ):
+            values = [float(r[f"{name}_{metric}"]) for r in traces]
+            require(
+                isclose(operation(values), item[expected], rel_tol=1e-12),
+                f"{name} {expected}",
+            )
+    return {summary, times}
+
+
 def verify():
     clips = read("clips.json")
     text = read("experiments.json")
@@ -188,6 +264,9 @@ def verify():
             ("control" in c) == ("longer" in desc) == (k in "SFRAQ"),
             f"Missing sensitivity study {slug}",
         )
+        require(("liquid_check" in c) == (k == "J"), "Missing jar index study")
+        if "liquid_check" in c:
+            assets.update(check_liquids(slug, c, data[slug]))
         if "control" in c:
             assets.add(f"traces/{slug}-extended.csv")
             check_csv(slug, c, data[slug], longer=True)

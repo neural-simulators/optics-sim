@@ -73,6 +73,7 @@ function address(includeFrame=false) {
   if (view) q.set('view','field')
   if (panel!=='both') q.set('panel',panel)
   if (metric.value!==info.metric) q.set('signal',metric.value)
+  if (clip.liquid_check && node('liquids').open) q.set('liquids','1')
   if (includeFrame) q.set('sample',sample)
   return '#'+slug+(q.size?'?'+q:'')
 }
@@ -242,6 +243,31 @@ function milestones() {
   area.hidden=!area.childElementCount
 }
 
+function liquidComparison(study, expand) {
+  const box=node('liquids')
+  box.hidden=!study
+  box.open=Boolean(study && expand)
+  if (!study) return
+  const rows=node('liquid-rows')
+  rows.replaceChildren()
+  const names={water:'Water',ethanol:'Ethanol',matched:'Exact match',glycerin:'Glycerin'}
+  for (const s of study.summary) {
+    const row=rows.insertRow()
+    const th=document.createElement('th')
+    th.scope='row'
+    th.textContent=names[s.liquid]
+    row.append(th)
+    const angle=s.rod_delta_deg
+    const sign=angle>0?'+':angle<0?'−':''
+    row.insertCell().textContent=s.n.toFixed(3)
+    row.insertCell().textContent=sign+Math.abs(angle).toFixed(2)+'°'
+    row.insertCell().textContent=s.mean_profile_change_pct.toFixed(2)+'%'
+  }
+  node('indices-source').href=study.source
+  node('liquid-summary').href=`traces/${slug}-liquids.csv`
+  node('liquid-traces').href=`traces/${slug}-liquid-traces.csv`
+}
+
 function showRoute() {
   if (location.hash==='#experiment'&&clip) {
     node('experiment').focus()
@@ -271,6 +297,7 @@ function showRoute() {
     node('name'+side).textContent=name
     node('name'+side).parentElement.parentElement.title=info.labels[i]
   }
+  liquidComparison(clip.liquid_check,params.get('liquids')==='1')
   node('control').hidden=!clip.control
   node('control').open=false
   if (clip.control) {
@@ -297,7 +324,8 @@ function showRoute() {
   milestones()
   showMetric()
   setSource()
-  window.scrollTo(0,0)
+  if (node('liquids').open) node('liquids').scrollIntoView({block:'center'})
+  else window.scrollTo(0,0)
   if (!same) {
     const selected=node('catalog').querySelector('[aria-current]')
     node('rail').scrollTop=Math.max(0,selected.offsetTop+selected.offsetHeight-node('rail').clientHeight+24)

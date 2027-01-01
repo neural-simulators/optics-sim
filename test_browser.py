@@ -86,7 +86,32 @@ def fit(page):
     })""")
 
 
-def check_page(browser, root: Path, out: Path, url: str, full: bool):
+def check_liquids(page):
+    panel = page.locator("#liquids")
+    panel.locator("summary").click()
+    assert panel.locator("table").is_visible()
+    rows = panel.locator("tbody tr")
+    cells = [row.locator("th, td").all_text_contents() for row in rows.all()]
+    assert cells == [
+        ["Water", "1.333", "−7.82°", "44.06%"],
+        ["Ethanol", "1.361", "−6.06°", "45.10%"],
+        ["Exact match", "1.470", "0.00°", "0.00%"],
+        ["Glycerin", "1.473", "+0.15°", "12.89%"],
+    ], cells
+    for key, name in (("summary", "liquids"), ("traces", "liquid-traces")):
+        assert (
+            panel.locator(f"#liquid-{key}").get_attribute("href")
+            == f"traces/moving-jar-{name}.csv"
+        )
+    fit(page)
+    panel.locator("summary").click()
+
+
+def check_page(browser, root: Path, out: Path, url: str, full: bool, screenshots: bool):
+    def capture(element, name):
+        if screenshots:
+            element.screenshot(path=out / f"{name}.png")
+
     clips = json.loads((root / "clips.json").read_text())
     observations = json.loads((root / "measurements.json").read_text())
     failures = []
@@ -147,11 +172,11 @@ def check_page(browser, root: Path, out: Path, url: str, full: bool):
     )
     ax.send("LayerTree.disable")
     ax.detach()
-    page.screenshot(path=out / "desktop.png")
-    page.locator(".chart").screenshot(path=out / "chart.png")
+    capture(page, "desktop")
+    capture(page.locator(".chart"), "chart")
     page.locator("#field").click()
     ready(page, "moving-jar", 1)
-    page.screenshot(path=out / "field.png")
+    capture(page, "field")
     page.locator("#primary").click()
     ready(page, "moving-jar")
     page.locator("#play").click()
@@ -201,6 +226,14 @@ def check_page(browser, root: Path, out: Path, url: str, full: bool):
     ready(page, "tank-baffle")
     page.locator("#back").click()
     ready(page, "moving-jar")
+    check_liquids(page)
+    page.goto(url + "#moving-jar?liquids=1")
+    ready(page, "moving-jar")
+    page.locator("#liquids table").wait_for()
+    assert page.locator("#liquids table").evaluate(
+        "el=>el.getBoundingClientRect().top<innerHeight"
+    )
+    page.locator("#liquids summary").click()
     log("controls", status="ok")
     for width in [390, 320, 768]:
         page.set_viewport_size({"width": width, "height": 844})
@@ -208,8 +241,10 @@ def check_page(browser, root: Path, out: Path, url: str, full: bool):
         page.evaluate("window.scrollTo(0,0)")
         page.wait_for_timeout(100)
         fit(page)
+        check_liquids(page)
+        page.evaluate("window.scrollTo(0,0)")
         if width == 390:
-            page.screenshot(path=out / "mobile.png")
+            capture(page, "mobile")
             page.locator("#browse").click()
             page.locator("#mobileCatalog [data-slug=light-switch]").click()
             ready(page, "light-switch")
@@ -217,7 +252,7 @@ def check_page(browser, root: Path, out: Path, url: str, full: bool):
             page.locator("button[data-panel=a]").click()
             ready(page, "light-switch", 1)
             fit(page)
-            page.screenshot(path=out / "mobile-map.png")
+            capture(page, "mobile-map")
         page.locator("#browse").click()
         page.locator("#mobileCatalog [data-slug=moving-jar]").click()
         ready(page, "moving-jar")
@@ -227,6 +262,7 @@ def check_page(browser, root: Path, out: Path, url: str, full: bool):
         for slug, clip in clips.items():
             page.locator(f"#catalog [data-slug={slug}]").click()
             ready(page, slug)
+            assert page.locator("#liquids").is_visible() == (slug == "moving-jar")
             n, fps = clip["count"], clip["fps"]
             for field in observations[slug]["signals"]:
                 page.locator("#metric").select_option(field)
@@ -261,12 +297,13 @@ def check_page(browser, root: Path, out: Path, url: str, full: bool):
                 )
             if slug in {"dielectric-film", "droplet", "rotating-prism"}:
                 page.evaluate("scrollTo(0,0)")
-                page.screenshot(path=out / f"{slug}.png")
+                capture(page, f"{slug}")
             log("pair", slug=slug, frames=n)
         page.goto(url + "videos.html")
         assert page.locator("article").count() == len(clips)
         assert page.locator("article a[href$='.mp4']").count() == 2 * len(clips)
-        page.screenshot(path=out / "directory.png")
+        assert page.locator("article a[href$='.csv']").count() == len(clips) + 5 + 2
+        capture(page, "directory")
     assert not failures, failures
     page.close()
     log("checked", url=url, full=full)
@@ -278,6 +315,7 @@ def main():
     ap.add_argument("--url")
     ap.add_argument("--site", type=Path, default=Path(__file__).parent)
     ap.add_argument("--full", action="store_true")
+    ap.add_argument("--no-screenshots", action="store_true")
     args = ap.parse_args()
     args.out.mkdir()
     url = args.url
@@ -290,7 +328,9 @@ def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
         try:
-            check_page(browser, args.site, args.out, url, args.full)
+            check_page(
+                browser, args.site, args.out, url, args.full, not args.no_screenshots
+            )
         finally:
             browser.close()
     if not args.url:
