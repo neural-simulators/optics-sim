@@ -212,7 +212,7 @@
     "finding": "The interval between transmitted pulses grows from 21.002 to 42.158 femtoseconds. The reflected wave travels back toward the source on the left.",
     "guide": "Lines mark the faces of the 2.1 µm film. Circles mark probes at −4 and +6 µm. In the flux view amber carries energy rightward and blue carries it leftward.",
     "setup": "Meep advances Maxwell’s equations in two dimensions at 120 cells per micrometer. A finite beam illuminates a lossless dielectric. The second view uses the synchronized electric and magnetic fields to compute instantaneous flux along x.",
-    "limits": "The fields are in simulation units. The echo intervals differ from the normal-incidence round-trip estimates by 0.06% and 0.31%. Across the measured band, the largest reflection plus transmission imbalance is 0.12%. The displayed image averages cells for visibility. The native records keep all field samples but omit the absorbing boundary state."
+    "limits": "The fields are in simulation units. The echo intervals differ from the normal-incidence round-trip estimates by 0.06% and 0.31%. Across the measured band, the largest reflection plus transmission imbalance is 0.12%. Reflectance differs from an ideal Gaussian beam calculation by 0.056 percentage points RMS in A and 2.01 in B. The displayed image averages cells for visibility. The native records keep all field samples but omit the absorbing boundary state."
   },
   "B": {
     "title": "Brewster’s angle",

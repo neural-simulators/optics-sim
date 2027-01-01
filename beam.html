@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Light through a moving jar | Optics Sim</title>
+  <meta name="description" content="Replay a moving glass jar with four refractive indices. Trace a fixed light beam through the sloshing surface, glass base and air gap.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="beam.css">
+  <script type="module" src="beam.js"></script>
+</head>
+<body>
+  <a class="skip" href="#beam">Skip to experiment</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="mark.svg" alt="" width="34" height="34">Optics Sim</a>
+      <nav class="links" aria-label="Experiment resources">
+        <a href="./#moving-jar?liquids=1" id="movies">Jar movies</a>
+        <a href="traces/moving-jar-window.csv" download>Data CSV</a>
+      </nav>
+    </div>
+  </header>
+  <main id="beam" class="wrap" tabindex="-1">
+    <h1>Where does the beam land?</h1>
+    <p class="lead">Change the liquid or the motion. The dashed line marks the undeflected beam. A positive shift is to the right.</p>
+    <p id="loading" role="status">Loading the recorded paths…</p>
+    <noscript>Enable JavaScript for the interactive comparison or download the data above.</noscript>
+    <div id="lab" hidden>
+      <section aria-label="Jar cross section" id="cross">
+        <svg id="slice" viewBox="-151 -243 302 314" role="img" aria-labelledby="diagram-title diagram-description">
+          <title id="diagram-title">A vertical slice through the jar and beam</title>
+          <desc id="diagram-description">Three rays pass through the recorded surface, then the glass base and air. A dashed line continues the incident direction. The dot shows the center of the received light.</desc>
+          <g id="vessel">
+            <path id="liquid"></path>
+            <path d="M-95 -210H-89V0H89V-210H95V6H-95Z" class="glass"></path>
+            <rect class="glass" x="-10" y="-210" width="20" height="210"></rect>
+            <path id="surface"></path>
+            <text x="-49" y="-162">Air</text>
+            <text x="-49" y="-53" id="fluid-label">Water</text>
+            <text transform="translate(2.5 -158) rotate(-90)" class="rod">Glass rod</text>
+            <path d="M-52 3V13" class="leader"></path>
+            <text x="-52" y="22">Glass base</text>
+          </g>
+          <g id="light">
+            <path id="envelope"></path>
+            <path id="rays"></path>
+            <path id="vertical" d="M46 -112V50"></path>
+          </g>
+          <rect x="38" y="-231" width="16" height="7" rx="1.4" class="mount"></rect>
+          <text x="32" y="-224" text-anchor="end">Fixed beam</text>
+          <text x="-41" y="39">Air gap</text>
+          <rect x="14" y="50" width="64" height="5" rx="1" class="mount"></rect>
+          <path d="M46 55V59" class="leader"></path>
+          <text x="46" y="68">0</text>
+          <circle id="spot" cx="0" cy="50" r="3.6"></circle>
+          <text x="6" y="55" text-anchor="end">Detector</text>
+          <text id="spot-label" x="86" y="55" text-anchor="start"></text>
+        </svg>
+        <div class="playback">
+          <button id="run" type="button" disabled>Play</button>
+          <input type="range" id="time" min="0" max="288" step="1" value="62" aria-label="Time in the recording">
+          <span id="clock"></span>
+        </div>
+        <div class="frame-links">
+          <span>Quarter speed</span>
+          <button type="button" data-frame="0">0 s</button>
+          <button type="button" data-frame="144">1.2 s</button>
+          <button type="button" data-frame="288">2.4 s</button>
+        </div>
+      </section>
+      <section id="measurements" aria-label="Detector readings">
+        <fieldset>
+          <legend>Liquid</legend>
+          <div class="liquid-head" aria-hidden="true"><span>Choose one</span><span>Index</span><span>Spot shift</span></div>
+          <div id="choices"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Motion</legend>
+          <div class="scenarios">
+            <label><input type="radio" name="motion" value="shift" checked><span>Moving jar</span></label>
+            <label><input type="radio" name="motion" value="zero_pose"><span>Centered jar</span></label>
+            <label><input type="radio" name="motion" value="level"><span>Flat surface</span></label>
+          </div>
+          <p id="description"></p>
+        </fieldset>
+        <div class="trace">
+          <h2>Spot shift (mm)</h2>
+          <span id="selection"></span>
+        </div>
+        <svg id="history" role="img" aria-label="Spot shift versus elapsed seconds. Use the time slider to select a sample."></svg>
+        <p id="observation"></p>
+      </section>
+    </div>
+    <details>
+      <summary>How to read this experiment</summary>
+      <p>The three orange rays show a vertical slice through an 8 mm circular beam. The dashed line continues straight down from the source. The dot on the detector marks the power-weighted center of 8,192 rays across the entire beam. Positive shifts point right. The detector stays 44 mm below the 6 mm glass base.</p>
+      <p>The plinth moves 18 mm to each side. Compare 0, 1.2 and 2.4 seconds. The jar returns to the same position at all three times. The beam clears the central rod, which forms the inner boundary of the liquid. The 32 liquid modes retain the effect of past accelerations. Centering the jar replays that same slosh profile, so it isolates a change in the light path.</p>
+      <p>All four liquids use the same motion. Only the <a href="https://openstax.org/books/university-physics-volume-3/pages/1-1-the-propagation-of-light">refractive index at 589 nm and 20 °C</a> changes. The glass match is an ideal control with an index of 1.470. The calculation traces direct transmission, including Fresnel losses. It omits internal reflections and differences in viscosity and density.</p>
+      <p>The <a href="./#moving-jar">paired movies</a> use two horizontal sheets and a different surface probe that travels with the jar and ends in the liquid. Here the beam is stationary and passes all the way through the base.</p>
+    </details>
+  </main>
+</body>
+</html>

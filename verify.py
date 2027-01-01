@@ -196,6 +196,41 @@ def check_liquids(slug, clip, data):
     with (ROOT / window).open(newline="") as f:
         probe = list(csv.DictReader(f))
     require(len(probe) == len(traces), "Window study length")
+    view = read("beam.json")
+    require(
+        view["source_sha256"] == digest(ROOT / window)
+        and view["rays_per_reading"] == 8192
+        and view["indices"] == {s["liquid"]: float(s["n"]) for s in rows},
+        "Jar section provenance",
+    )
+    require(
+        len(view["surface_um"]) == len(probe)
+        and all(
+            len(h) == 801 and all(isinstance(z, int) and abs(z) < 10000 for z in h)
+            for h in view["surface_um"]
+        ),
+        "Jar surface display",
+    )
+    require(set(view["paths_um"]) == {"shift", "zero_pose"}, "Motion controls")
+    for mode, paths in view["paths_um"].items():
+        require(paths.keys() == view["indices"].keys(), "Missing liquid")
+        for key, timeline in paths.items():
+            require(len(timeline) == len(probe), "Beam length")
+            for coords, pose in zip(timeline, probe):
+                require(len(coords) == 3, "Beam section")
+                for z, face, base, end in coords:
+                    require(
+                        100000 < z < 120000
+                        and 30000 < face < 62000
+                        and 30000 < base < 62000
+                        and 30000 < end < 62000,
+                        "Ray outside field",
+                    )
+                center = 46000 + 1000 * float(pose[key + "_" + mode + "_mm"])
+                require(
+                    min(r[3] for r in coords) <= center <= max(r[3] for r in coords),
+                    "Spot outside display rays",
+                )
     for i, (pose, t) in enumerate(zip(probe, traces)):
         require(
             pose["sample"] == t["sample"]
@@ -238,6 +273,55 @@ def check_liquids(slug, clip, data):
         "Water reflections",
     )
     return {summary, times, window, reflections}
+
+
+def check_floor(clip, data):
+    room = read("floor.json")
+    require(room["centers_m"] == [i / 4 for i in range(-7, 8)], "Meter positions")
+    delay = room["times_ns"]
+    require(delay == [(i + 1) / 4 for i in range(512)], "Map clock")
+    require(len(room["cases"]) == 2, "Paired room maps")
+    for j, case in enumerate(room["cases"]):
+        require(case["receipt"] == clip["source_sha256"][j], "Room lineage")
+        step = case["step_128_W_m2"]
+        first = case["first_bin_end_ns"]
+        for data_map, low, high in ((step, 0.01, 0.06), (first, 9.5, 15.5)):
+            require(
+                len(data_map) == 128
+                and all(
+                    len(line) == 128
+                    and min(line) >= low
+                    and max(line) <= high
+                    and all(map(isfinite, line))
+                    for line in data_map
+                ),
+                "Floor scale",
+            )
+        require(
+            len(case["direct_128_mW"]) == len(case["patch_gain"]) == 225, "Patch count"
+        )
+        for k, gain in enumerate(case["patch_gain"]):
+            require(
+                len(gain) == 512 and min(gain) >= 0 and all(map(isfinite, gain)),
+                "Patch response",
+            )
+            row, col = divmod(k, 15)
+            y, x = row * 8, col * 8
+            total = sum(sum(line[x : x + 16]) for line in step[y : y + 16]) / 32**2
+            earliest = min(min(line[x : x + 16]) for line in first[y : y + 16])
+            require(isclose(total, sum(gain), rel_tol=1e-7), "Area integral")
+            require(
+                delay[next(i for i, v in enumerate(gain) if v > 0)] == earliest,
+                "First patch bin",
+            )
+            require(0 <= case["direct_128_mW"][k] <= total * 1000, "Direct patch power")
+        p = 0.0
+        for v, ref in zip(
+            case["patch_gain"][112], data["signals"]["meter_mW"]["values"][j]
+        ):
+            p += v * 1000
+            require(isclose(p, ref, rel_tol=1e-10), "Center power")
+    require(room["cases"][1]["direct_128_mW"][112] == 0, "Screen shadow")
 
 
 def verify():
@@ -306,6 +390,8 @@ def verify():
             assets.update([f"media/{name}.mp4", f"media/{name}.webp"])
         assets.update([f"media/{slug}-thumb.webp", f"traces/{slug}.csv"])
         check_csv(slug, c, data[slug])
+        if k == "T":
+            check_floor(c, data[slug])
         require(
             ("control" in c) == ("longer" in desc) == (k in "SFRAQ"),
             f"Missing sensitivity study {slug}",
@@ -323,12 +409,14 @@ def verify():
     }
     require(files == assets, f"Extra or missing media {files ^ assets}")
     require(
-        set(hashes) == assets | {"clips.json", "measurements.json", "videos.html"},
+        set(hashes)
+        == assets
+        | {"clips.json", "measurements.json", "videos.html", "beam.json", "floor.json"},
         "Incomplete manifest",
     )
     for filename, expected in hashes.items():
         require(digest(ROOT / filename) == expected, f"Digest failed for {filename}")
-    for page in ("index.html", "videos.html"):
+    for page in ("index.html", "videos.html", "beam.html", "floor.html"):
         parser = Links()
         parser.feed((ROOT / page).read_text())
         for filename in parser.local:

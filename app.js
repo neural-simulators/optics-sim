@@ -298,6 +298,7 @@ function showRoute() {
     node('name'+side).parentElement.parentElement.title=info.labels[i]
   }
   liquidComparison(clip.liquid_check,params.get('liquids')==='1')
+  node('floor-link').hidden=clip.key!=='T'
   node('control').hidden=!clip.control
   node('control').open=false
   if (clip.control) {

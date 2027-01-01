@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Light on the floor | Optics Sim</title>
+  <meta name="description" content="Move a light meter through a simulated room. Measure power, irradiance and time of flight with and without a screen.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="floor.css">
+  <script type="module" src="floor.js"></script>
+</head>
+<body>
+  <a class="skip" href="#meter">Skip to experiment</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="mark.svg" alt="" width="34" height="34">Optics Sim</a>
+      <nav class="links" aria-label="Experiment resources">
+        <a href="./#light-switch?view=field" id="movies">Room movies</a>
+        <a id="download-meter" download hidden>Meter CSV</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="meter" tabindex="-1">
+    <h1>When does light reach the floor?</h1>
+    <p class="lead">A 1 W lamp switches on above the center of a 4 × 4 m room. Select a 0.5 × 0.5 m patch on either map.</p>
+    <p id="loading" role="status">Loading the recorded light paths…</p>
+    <noscript>Enable JavaScript to place the meter or <a href="traces/light-switch.csv">download the central readings</a>.</noscript>
+    <div id="lab" hidden>
+      <div class="layout-floor">
+        <section id="maps" aria-label="Choose the position of the receiver">
+          <div class="map-head">
+            <label for="quantity">Floor maps</label>
+            <select id="quantity">
+              <option value="power">Irradiance at 128 ns (W/m²)</option>
+              <option value="first">First signal, end of bin (ns)</option>
+            </select>
+          </div>
+          <div class="floors">
+            <figure>
+              <figcaption class="a">A &nbsp; Open room</figcaption>
+              <button class="map" id="open" type="button" aria-label="Select a location on the open floor" aria-describedby="help">
+                <canvas width="128" height="128"></canvas>
+                <span class="box"></span>
+              </button>
+            </figure>
+            <figure>
+              <figcaption class="b">B &nbsp; Opaque screen</figcaption>
+              <button class="map" id="screened" type="button" aria-label="Select a location on the screened floor" aria-describedby="help">
+                <canvas width="128" height="128"></canvas>
+                <span class="box"></span>
+              </button>
+            </figure>
+          </div>
+          <canvas width="512" height="1" id="color" aria-hidden="true"></canvas>
+          <div id="units"></div>
+          <p id="help">The white outlines mark the same meter position on both floors.</p>
+        </section>
+        <section class="summary" aria-label="Meter readings">
+          <div class="location">
+            <h2>Meter center</h2>
+            <output id="position"></output>
+          </div>
+          <div id="places">
+            <button type="button" value="7,7">Center</button>
+            <button type="button" value="11,7">Halfway to wall</button>
+            <button type="button" value="14,7">At wall</button>
+            <button type="button" value="0,0">Corner</button>
+          </div>
+          <table>
+            <caption>Readings for the selected square</caption>
+            <thead><tr><th scope="col">Lamp on for 128 ns</th><th scope="col" class="a">A &nbsp;Open</th><th scope="col" class="b">B &nbsp;Screen</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">First signal (ns)</th><td></td><td></td></tr>
+              <tr><th scope="row">Direct power (mW)</th><td></td><td></td></tr>
+              <tr><th scope="row">Total power (mW)</th><td></td><td></td></tr>
+              <tr><th scope="row">Irradiance (W/m²)</th><td></td><td></td></tr>
+              <tr><th scope="row">Energy received (pJ)</th><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <p id="comparison"></p>
+        </section>
+      </div>
+      <section class="chart" aria-label="Time response at the selected meter">
+        <div class="chart-head">
+          <select id="metric" aria-label="Measurement">
+            <option value="power">Patch power (mW)</option>
+            <option value="irradiance">Mean irradiance (W/m²)</option>
+            <option value="energy">Energy since switch-on (pJ)</option>
+            <option value="flash">1 µJ flash, energy per bin (nJ)</option>
+          </select>
+          <div class="readings">
+            <output id="clock" for="seek"></output>
+            <span class="a"><b>A</b> <span id="readA"></span></span>
+            <span class="b"><b>B</b> <span id="readB"></span></span>
+          </div>
+        </div>
+        <div id="plot" title="Select an observation time">
+          <svg id="series" role="img"></svg>
+          <div id="cursor"></div>
+        </div>
+        <div class="timing">
+          <span id="axis">Plot time (ns)</span>
+          <input id="seek" type="range" min="0" max="511" step="1" value="79" aria-label="Time after emission on plot">
+          <span>128 ns</span>
+        </div>
+        <p id="explain"></p>
+      </section>
+      <details>
+        <summary>How the measurements work</summary>
+        <p>The ceiling lamp is a downward Lambertian disk with radius 0.5 m at height 2.85 m. A black square screen 0.9 m across sits halfway down in B. The maps show the full floor from above. Select a map and use the arrow keys for 25 cm steps. Press Enter to recenter the meter. The origin is at the center. Positive x points right and positive y points up.</p>
+        <p>Mitsuba 3 and mitransient trace the open and screened rooms. Each square sums 16 × 16 cells on a 128 × 128 grid at all 512 delay bins. There are 225 overlapping placements. Each reading gives the incident power over the square or its average irradiance. The direct component comes from a separate calculation.</p>
+        <p>The first signal is the earliest 0.25 ns bin containing a detected path. On the arrival map each cell takes the value at the upper end of that interval. Weak paths can be sampled late. Maps show individual cells. The table gives the first bin anywhere in the selected square and the readings at 128 ns. Moving the time slider changes the plot readout only.</p>
+        <p>For a lamp left on, the step power sums the delay response through each bin end. We integrate that power by trapezoids from zero for the energy estimate. The flash option uses the energy arriving in each separate bin from an ideal 1 µJ pulse at time zero. The supplied power is optical. A spectrum would be needed to calculate lux.</p>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

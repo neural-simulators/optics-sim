@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import threading
 from functools import partial
@@ -105,6 +106,153 @@ def check_liquids(page):
         )
     fit(page)
     panel.locator("summary").click()
+
+
+def check_floor(page, root: Path, url: str):
+    data = json.loads((root / "floor.json").read_text())
+    page.goto(url + "#light-switch?view=field")
+    ready(page, "light-switch", 1)
+    page.locator("#floor-link a").click()
+    page.locator("#lab").wait_for()
+    checks = page.locator("tbody tr")
+
+    def summary(index):
+        return checks.nth(index).locator("td").all_text_contents()
+
+    assert summary(0) == ["9.50–9.75", "14.25–14.50"]
+    assert summary(2) == ["12.809", "3.039"]
+    assert summary(4) == ["1451.39", "305.49"]
+    page.locator("#open").focus()
+    page.keyboard.press("ArrowRight")
+    assert "col=8" in page.url
+    page.keyboard.press("ArrowUp")
+    assert "row=6" in page.url
+    page.keyboard.press("Enter")
+    assert "row=7" in page.url and "col=7" in page.url
+    page.locator("#quantity").select_option("first")
+    for key in ("open", "screened"):
+        assert page.locator("#" + key + " canvas").evaluate(
+            "el=>el.getContext('2d').getImageData(64,64,1,1).data[3]===255"
+        )
+    page.locator("#screened").click(position={"x": 1, "y": 1})
+    assert "row=0" in page.url and "col=0" in page.url
+    page.locator("#places button[value='14,7']").click()
+    assert summary(1) == ["5.137", "5.137"]
+    assert summary(2) == ["8.604", "8.379"]
+    page.locator("#seek").focus()
+    page.keyboard.press("End")
+    assert page.locator("#clock").text_content() == "At 128.00 ns"
+    for metric in ("energy", "irradiance", "flash", "power"):
+        page.locator("#metric").select_option(metric)
+        label = page.locator("#series").get_attribute("aria-label")
+        assert "time after emission in ns" in label and "undefined" not in label
+        fit(page)
+    page.reload()
+    page.locator("#lab").wait_for()
+    assert page.locator("#quantity").input_value() == "first"
+    assert page.locator("#seek").input_value() == "511"
+    assert summary(2) == ["8.604", "8.379"]
+    with page.expect_download() as pending:
+        page.locator("#download-meter").click()
+    with pending.value.path().open() as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 512
+    for j in range(2):
+        label = f"T{j}_"
+        power, dose = 0.0, 0.0
+        for i, (row, gain) in enumerate(zip(rows, data["cases"][j]["patch_gain"][119])):
+            assert (
+                int(row["sample"]) == i
+                and float(row["delay_ns"]) == data["times_ns"][i]
+            )
+            assert float(row["x_m"]) == 1.75 and float(row["y_m"]) == 0.0
+            p = power + gain * 1000
+            dose += (power + p) / 8
+            power = p
+            for key, expected in (
+                ("power_mW", p),
+                ("switch_pJ", dose),
+                ("flash_bin_nJ", gain * 1000),
+                ("irradiance_W_m2", p / 250),
+            ):
+                assert abs(float(row[label + key]) - expected) < 1e-11
+    for w in (1366, 1024, 851, 768, 390, 320):
+        page.set_viewport_size({"width": w, "height": 840})
+        page.wait_for_function("""() => {
+            const plot=document.querySelector('#plot')
+            return Math.abs(plot.querySelector('polyline').points.getItem(511).x - (plot.clientWidth-10)) < .1
+        }""")
+        fit(page)
+        assert page.evaluate("""Array.from(document.querySelectorAll('button.map')).every(el=>{
+            const floor=el.getBoundingClientRect()
+            const square=el.querySelector('.box').getBoundingClientRect()
+            return Math.abs(floor.right-square.right)<.05 &&
+                Math.abs((floor.top+floor.bottom-square.top-square.bottom)/2)<.05
+        })""")
+    log("meter", samples=len(rows), maps=2)
+    page.set_viewport_size({"width": 1366, "height": 800})
+
+
+def check_beam(page, root: Path, url: str):
+    with (root / "traces/moving-jar-window.csv").open() as source:
+        records = list(csv.DictReader(source))
+    page.goto(url + "#moving-jar?liquids=1")
+    page.locator("#liquids a[href='beam.html']").click()
+    page.locator("#lab").wait_for()
+    time = page.locator("#time")
+    assert time.input_value() == "62"
+    assert page.locator("#spot-label").text_content() == "+4.91 mm"
+    for key in ("water", "ethanol", "glycerin", "matched"):
+        page.locator(f"input[value='{key}']").check()
+        for mode in ("shift", "zero_pose", "level"):
+            page.locator(f"input[value='{mode}']").check()
+            for i in (0, 62, 144, 288):
+                time.evaluate(
+                    """(s,i)=>{
+                        s.value=i
+                        s.dispatchEvent(new Event('input'))
+                        s.dispatchEvent(new Event('change'))
+                    }""",
+                    i,
+                )
+                reading = page.locator("#spot-label").text_content()
+                assert page.locator(f"#reading-{key}").text_content() == reading
+                shift = float(reading.split()[0].replace("−", "-"))
+                assert (
+                    abs(shift - float(records[i][key + "_" + mode + "_mm"])) <= 0.00501
+                )
+                assert (
+                    f"sample={i}" in page.url
+                    and f"liquid={key}" in page.url
+                    and f"mode={mode}" in page.url
+                )
+                assert page.evaluate("""[...document.querySelectorAll('#slice path')].every(p=>
+                    p.getAttribute('d') && !/NaN|undefined/.test(p.getAttribute('d')))""")
+    page.reload()
+    page.locator("#lab").wait_for()
+    assert time.input_value() == "288"
+    assert page.locator("input[value='matched']").is_checked()
+    assert page.locator("input[value='level']").is_checked()
+    page.locator("input[value='shift']").check()
+    page.locator("button[data-frame='144']").click()
+    time.focus()
+    page.keyboard.press("ArrowRight")
+    assert time.input_value() == "145"
+    page.locator("#run").click()
+    page.wait_for_function("Number(document.querySelector('#time').value)>147")
+    page.locator("#run").click()
+    assert page.locator("#run").text_content() == "Play"
+    for w in (1366, 1024, 801, 768, 390, 320):
+        page.set_viewport_size({"width": w, "height": 840})
+        page.wait_for_function("""() => {
+            const plot=document.querySelector('#history')
+            const line=plot.querySelector('polyline')
+            return Math.abs(line.points.getItem(288).x - (plot.clientWidth-14)) < .1
+        }""")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), w
+    page.locator("#movies").click()
+    ready(page, "moving-jar")
+    log("beam", liquids=4, modes=3, frames=len(records))
 
 
 def check_page(browser, root: Path, out: Path, url: str, full: bool, screenshots: bool):
@@ -312,6 +460,8 @@ def check_page(browser, root: Path, out: Path, url: str, full: bool, screenshots
         assert page.locator("article a[href$='.mp4']").count() == 2 * len(clips)
         assert page.locator("article a[href$='.csv']").count() == len(clips) + 5 + 4
         capture(page, "directory")
+        check_floor(page, root, url)
+        check_beam(page, root, url)
     assert not failures, failures
     page.close()
     log("checked", url=url, full=full)

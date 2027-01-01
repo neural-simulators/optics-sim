@@ -1,6 +1,6 @@
 # Optics Sim
 
-[Open the interactive gallery](https://neural-simulators.github.io/optics-sim/) · [Browse videos and CSVs](https://neural-simulators.github.io/optics-sim/videos.html)
+[Open the interactive gallery](https://neural-simulators.github.io/optics-sim/) · [Trace a beam through the moving jar](https://neural-simulators.github.io/optics-sim/beam.html) · [Choose a floor patch](https://neural-simulators.github.io/optics-sim/floor.html) · [Browse videos and CSVs](https://neural-simulators.github.io/optics-sim/videos.html)
 
 Compare two conditions in each of 16 experiments. Pick a measurement, click its plot to visit a sample, and switch views without losing your place. Select **A** or **B** to enlarge one side. Each experiment includes a description of the solver, the parameter change and the main assumptions.
 
@@ -24,6 +24,16 @@ Compare two conditions in each of 16 experiments. Pick a measurement, click its 
 
 Each primary or extended CSV row starts with a zero-based sample and an axis in seconds, meters or radians, followed by a converted axis where needed. Measurement names start with the record ID. Suffix 0 is A and 1 is B. Column suffixes and `measurements.json` give the units. The room energy trace integrates the reported step power by trapezoids from zero. Use `*-extended.csv` for the five longer checks. Some also change the physics timestep, as described in the viewer. Keep these comparisons separate from the primary pairs.
 
+### Measuring the light anywhere on the floor
+
+[Position the meter](https://neural-simulators.github.io/optics-sim/floor.html) · [Compare the wall](https://neural-simulators.github.io/optics-sim/floor.html?col=14&row=7&map=first&metric=energy&sample=511) · [Room traces](traces/light-switch.csv)
+
+Try the center and the wall. The screen blocks direct light at the center while leaving the direct beam at the wall unchanged. The table reports the first detected interval and readings after 128 ns. The slider moves the chart cursor. **Meter CSV** downloads both rooms at all 512 delays for the chosen 0.5 × 0.5 m square.
+
+- `floor.json` contains the 128 × 128 maps `step_128_W_m2` and `first_bin_end_ns` for each room. A cell spans 0.03125 m. The arrival map records the end of the first 0.25 ns bin containing a sampled path at each cell. A weak path can be detected late.
+- The 225 meter positions overlap. Each sums the response over 16 × 16 cells. At zero-based row `r` and column `c` the center in meters is `(c / 4 − 1.75, 1.75 − r / 4)`. Index `15 * r + c` selects `direct_128_mW` and the 512 dimensionless energy fractions in `patch_gain`.
+- For a 1 W lamp, cumulative gain times 1,000 gives `power_mW`. Divide this number by 250 to get `irradiance_W_m2`. Integrating power over time gives `switch_pJ`. For an ideal 1 µJ pulse, each gain times 1,000 gives `flash_bin_nJ` for the selected patch. The separate `pulse_nJ` columns in `light-switch.csv` measure the whole floor.
+
 ### Comparing liquids in the moving jar
 
 [Open the liquid table](https://neural-simulators.github.io/optics-sim/#moving-jar?liquids=1) · [Summary CSV](traces/moving-jar-liquids.csv) · [All 289 poses](traces/moving-jar-liquid-traces.csv)
@@ -37,7 +47,11 @@ The supplemental comparison holds the drive, liquid motion and glass index (1.47
 
 ### Two additional checks on the jar
 
+[Trace the beam through the glass base](https://neural-simulators.github.io/optics-sim/beam.html). Compare the moving jar, a centered jar with the same relative liquid motion, and a moving jar with a flat surface. Changing the liquid alters the index alone. Select 0, 1.2 and 2.4 s to see different surface profiles at the same vessel position.
+
 The [glass base experiment](traces/moving-jar-window.csv) uses the same poses. A stationary 8 mm beam aimed 46 mm right of the origin crosses the moving surface, 6 mm of glass and 44 mm of air. In contrast, the video’s surface probe moves with the jar and ends in the liquid. In this file `shift_mm` is the full prediction. `zero_pose_mm` holds the jar at the center while replaying the surface relative to it. `level_mm` keeps the drive and flattens the liquid. The maximum change in the spot for water is 1.17 mm in the first control and 4.91 mm in the second. `transmittance` is the fraction of incident power in the direct beam. We used 8,192 rays per observation.
+
+The cross section in `beam.json` uses the signed radial displacement `surface_um` at 801 radii for each of the 289 poses. The far side of this diameter takes the opposite sign. For each liquid and each of `shift` and `zero_pose`, `paths_um` gives three rays in the plane y = 0 at x = 42, 46 and 50 mm. Each ray stores its entry height and its three horizontal coordinates at the top of the glass, bottom of the glass and detector. We round the drawing coordinates to the nearest micrometer. The plotted spot uses the full beam from the CSV. A level surface gives straight rays.
 
 The [reflection check](traces/moving-jar-reflections.csv) follows both reflected and transmitted rays using Mitsuba’s cylinder intersections and polarized Fresnel coefficients. We reuse a grid of 131,072 launch positions across the union of translated beam footprints, with a cutoff of 10⁻⁷ of each initial ray’s power and up to 48 interfaces. The first four rows use the submerged rod. The air row checks the upper sheet.
 
@@ -45,7 +59,11 @@ The [reflection check](traces/moving-jar-reflections.csv) follows both reflected
 - `max_direct_error_pct` compares the two direct solutions. `max_grid_change_pct` compares total profiles with 65,536 and 131,072 launch points. `max_tail_and_advance_change_pct` repeats the smaller grid at a cutoff of 10⁻⁸ and depth 72, halving the ray advance to 5 µm. All three use the largest relative sum of absolute differences across recorded poses.
 - `max_incident_unresolved_pct` bounds untraced energy as a percentage of the incident sheet at the worst pose. The exact match removes the inner interfaces analytically. The air sheet has no liquid comparison, so its rod-effect cell is blank.
 
-`checksums.json` covers the generated media, traces, two data files and the file directory. Full-resolution simulation states and inputs remain in the research archive.
+### Reading the film results
+
+The two-dimensional Meep runs use a finite beam. Energy balance and echo timing test different properties from spectral accuracy. Comparing 61 reflectance values with an ideal Gaussian current and infinite collection aperture gives RMS errors of 0.056 and 2.01 percentage points for indices 1.5 and 3.0. The actual calculation uses a 12 µm monitor. Treat the high-index spectrum as resolution sensitive.
+
+The two interactive tools use the same underlying simulations as the gallery. No receiver placement or control is counted as another scene. `checksums.json` covers the generated media, traces, `clips.json`, `measurements.json`, `beam.json`, `floor.json` and `videos.html`. Native simulation states and inputs remain in the research archive.
 
 ## Local verification
 
